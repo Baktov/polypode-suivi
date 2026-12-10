@@ -2,6 +2,7 @@
 
 local _, ns = ...
 local P = Polypode
+local Font = P.Font or function(name) return name end -- police du thème Polypode (Polypode 2.36)
 local L = ns.L
 
 -- FENÊTRE « GRILLE » (bouton « Grille » de la fenêtre Suivi, ns.ToggleGrid) :
@@ -1301,9 +1302,9 @@ local function AcquireCell(index)
 		cell.slash = cell:CreateTexture(nil, "BORDER")
 		cell.slash:SetPoint("CENTER")
 		cell.slash:SetColorTexture(0.45, 0.45, 0.45, 0.45)
-		cell.badge = cell:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+		cell.badge = cell:CreateFontString(nil, "OVERLAY", Font("GameFontDisableSmall"))
 		cell.badge:SetPoint("RIGHT", -3, 0)
-		cell.text = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		cell.text = cell:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightSmall"))
 		cell.text:SetJustifyV("MIDDLE")
 		cell.text:SetWordWrap(false)
 		cell:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -1393,7 +1394,7 @@ local function Render(grid)
 			cell.text:SetPoint("BOTTOMRIGHT", -right, CELL_PAD)
 			cell.text:SetText(spec.text or "")
 			cell.text:SetJustifyH(spec.justify or "CENTER")
-			cell.text:SetFontObject(row.header and "GameFontNormalSmall" or "GameFontHighlightSmall")
+			cell.text:SetFontObject(row.header and Font("GameFontNormalSmall") or Font("GameFontHighlightSmall"))
 			cell.data = (spec.tooltip or spec.onClick) and spec or nil
 			cell.hover:Hide()
 			cell:Show()
@@ -1445,7 +1446,7 @@ ShowEditor = function(cell, text, commit)
 	if not editor then
 		editor = CreateFrame("EditBox", nil, canvas, "InputBoxTemplate")
 		editor:SetAutoFocus(false)
-		editor:SetFontObject("GameFontHighlightSmall")
+		editor:SetFontObject(Font("GameFontHighlightSmall"))
 		editor:SetMaxLetters(80)
 		local function Save(self)
 			local save = self.commit
@@ -1534,7 +1535,7 @@ local function Build()
 	frame:Hide()
 	tinsert(UISpecialFrames, "PolypodeSuiviGridFrame") -- Échap ferme la fenêtre
 
-	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	local title = frame:CreateFontString(nil, "OVERLAY", Font("GameFontNormalLarge"))
 	title:SetPoint("TOP", 0, -14)
 	title:SetText(L["Grille des personnages"])
 	frame.TitleText = title
@@ -1566,7 +1567,7 @@ local function Build()
 	local panel = P.CreatePanel(frame, "")
 	panel:SetPoint("TOPLEFT", 12, -36)
 	panel:SetPoint("BOTTOMRIGHT", -12, 12)
-	panel.header:SetFontObject("GameFontDisableSmall") -- aide de l'onglet (ns.RefreshGrid)
+	panel.header:SetFontObject(Font("GameFontDisableSmall")) -- aide de l'onglet (ns.RefreshGrid)
 	frame.helpText = panel.header
 
 	-- Case à cocher à droite de l'aide, propre à un onglet (réglage booléen de PolypodeSuiviDB) :
@@ -1575,7 +1576,7 @@ local function Build()
 		local check = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
 		check:SetSize(20, 20)
 		check:SetPoint("TOPRIGHT", -110, -2)
-		local text = check:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		local text = check:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightSmall"))
 		text:SetPoint("LEFT", check, "RIGHT", 2, 0)
 		text:SetText(label)
 		check:SetScript("OnClick", function(self)
@@ -1683,7 +1684,7 @@ local function Build()
 	scroll:HookScript("OnSizeChanged", UpdatePageButtons)
 	frame:HookScript("OnShow", UpdatePageButtons)
 
-	frame.emptyText = panel:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+	frame.emptyText = panel:CreateFontString(nil, "OVERLAY", Font("GameFontDisable"))
 	frame.emptyText:SetPoint("CENTER")
 	frame.emptyText:Hide()
 

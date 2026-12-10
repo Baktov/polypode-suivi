@@ -2,6 +2,7 @@
 
 local _, ns = ...
 local P = Polypode -- dépendance obligatoire (## Dependencies: Polypode), chargée avant nous
+local Font = P.Font or function(name) return name end -- police du thème Polypode (Polypode 2.36)
 local L = ns.L
 
 -- Infobulles : notions de clic en bleu (règle commune, P.ShowTooltip de Polypode 0.59.1), sinon
@@ -1876,7 +1877,7 @@ local function LayoutCampaignColumns(row, texts, names)
 	if not row.campaignColumns then
 		row.campaignColumns = {}
 		for i = 1, MAX_COLUMNS do
-			local cell = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+			local cell = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 			cell:SetJustifyH("LEFT")
 			cell:SetWordWrap(false)
 			row.campaignColumns[i] = cell
@@ -1903,7 +1904,7 @@ local function LayoutCampaignColumns(row, texts, names)
 		cell:SetShown(texts ~= nil and i <= count)
 	end
 	if not row.expansionNames then
-		row.expansionNames = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		row.expansionNames = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 		row.expansionNames:SetPoint("LEFT", row.campaignColumns[1], "LEFT") -- colonne masquée : ancre seule
 		row.expansionNames:SetPoint("RIGHT", -4, 0)
 		row.expansionNames:SetJustifyH("LEFT")
@@ -2371,7 +2372,7 @@ local function BuildMemberTable(items)
 		end
 	end
 	if not measure then
-		measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		measure = frame:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 		measure:Hide()
 	end
 	local function Width(text)
@@ -2442,7 +2443,7 @@ local function LayoutCells(row, data)
 	for i = #memberColumns, 1, -1 do
 		local cell = row.cells[i]
 		if not cell then
-			cell = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+			cell = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 			cell:SetJustifyH("RIGHT")
 			cell:SetWordWrap(false)
 			row.cells[i] = cell
@@ -2918,7 +2919,7 @@ local function Build()
 	frame:Hide()
 	tinsert(UISpecialFrames, "PolypodeSuiviFrame") -- Échap ferme la fenêtre
 
-	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	local title = frame:CreateFontString(nil, "OVERLAY", Font("GameFontNormalLarge"))
 	title:SetPoint("TOP", 0, -14)
 	title:SetText(L["Suivi de l'équipe"])
 	frame.TitleText = title
@@ -3069,7 +3070,7 @@ local function Build()
 	local allText = allCheck.Text or allCheck.text
 	if allText then
 		allText:SetText(L["Tous les personnages"])
-		allText:SetFontObject("GameFontHighlightSmall")
+		allText:SetFontObject(Font("GameFontHighlightSmall"))
 	end
 	allCheck:SetScript("OnClick", function(self)
 		SuiviSettings().showAll = self:GetChecked() and true or false
@@ -3091,7 +3092,7 @@ local function Build()
 
 	-- « Joués depuis » + liste (option playedSince, aussi dans le panneau d'options), à droite de
 	-- la case : ne montre que les personnages joués dans la durée choisie.
-	local playedLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	local playedLabel = frame:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightSmall"))
 	playedLabel:SetText(L["Joués depuis"])
 	local playedDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
 	playedDropdown:SetWidth(100)
@@ -3224,7 +3225,7 @@ local function Build()
 		decorate = function(row, data)
 			local firstCell = LayoutCells(row, data)
 			if not row.rightText then
-				row.rightText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+				row.rightText = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 				row.rightText:SetPoint("LEFT", row, "CENTER", 0, 0)
 				row.rightText:SetPoint("RIGHT", -4, 0)
 				row.rightText:SetJustifyH("RIGHT")
@@ -3376,7 +3377,7 @@ function P.RefreshSuivi()
 	frame.allCheck:SetEnabled(not IsSolo()) -- imposée (grisée) en mode solo
 	local allText = frame.allCheck.Text or frame.allCheck.text
 	if allText then
-		allText:SetFontObject(IsSolo() and "GameFontDisableSmall" or "GameFontHighlightSmall")
+		allText:SetFontObject(IsSolo() and Font("GameFontDisableSmall") or Font("GameFontHighlightSmall"))
 	end
 	-- Bouton « Nouveau » : campagnes inconnues (auteur seulement), clignotant jusqu'au relevé
 	-- (fait cette session, ou déjà écrit : ScanWritten), « Relevé » ensuite jusqu'à la consolidation.

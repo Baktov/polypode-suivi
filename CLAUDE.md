@@ -79,6 +79,8 @@ Fusion de fiches (2.20.0) : `merge(de, vers)` de `P.RegisterCharacterData` (Suiv
 
 ## Dépendances vers Polypode (API publique utilisée)
 
+`P.Font(nom)` (si présente, Polypode 2.36 : police du thème Polypode) : tous les noms d'objets de police du jeu (`CreateFontString`, `SetFontObject`) passent par la locale `Font = P.Font or function(name) return name end` de chaque fichier ; thème Polypode, objet de Polypode à la police choisie, changée à chaud ; sinon le nom tel quel.
+
 `P.EnableTitleDoubleClick(fenêtre, remise, hauteur)` (si présente, Polypode 2.12 : double-clic sur la barre de titre, taille par défaut).
 `P.IsGamepadUI` (si présente, Polypode 2.15.1 ; Grid.lua, 2.18.0) : en interface manette, boutons `PageButton` (gauche / droite, textures `UI-SpellbookIcon-PrevPage` / `NextPage`) sous la grille quand elle déborde, `ScrollHorizontally` d'une demi-largeur (aussi utilisée par Maj + molette), `UpdatePageButtons` sur `OnScrollRangeChanged` / `OnHorizontalScroll` / `OnSizeChanged` du ScrollFrame et `OnShow` de la fenêtre (bas du ScrollFrame relevé de 22 px quand ils sont affichés).
 
