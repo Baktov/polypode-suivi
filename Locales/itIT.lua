@@ -320,4 +320,7 @@ P.AddTranslations(ns.L, "itIT", {
 	["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, avec leur rang : infobulle du personnage."] = "Punti Eredità spesi da questo personaggio in questo albero. Bonus scelti, con il loro grado: tooltip del personaggio.",
 	["Défis faits / total, communs au compte du personnage joué."] = "Sfide completate / totale, comuni all'account del personaggio attuale.",
 	["Points gagnés par les défis, communs au compte du personnage joué / maximum. Autres comptes : infobulle de leurs personnages."] = "Punti guadagnati con le sfide, comuni all'account del personaggio attuale / massimo. Altri account: tooltip dei loro personaggi.",
+	["Aucun défi fait pour l'instant."] = "Nessuna sfida completata per ora.",
+	["Défis déjà faits (%d)"] = "Sfide già completate (%d)",
+	["… et %d autres (page « Défis » du panneau Héritage)."] = "… e altre %d (pagina «Sfide» del pannello Eredità).",
 })

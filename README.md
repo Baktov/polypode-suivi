@@ -263,7 +263,8 @@ Avec Polypode 2.29 et suivants, les fenêtres Suivi et Grille suivent l'option *
     (points gagnés / maximum) et **Défis** (faits / total). Survol de « Héritage » : la piste de
     récompenses (prochaine récompense, points qui manquent, et les deux suivantes) ; survol de
     « Défis » : les 10 défis pas encore faits qui rapportent le plus de points, avec leur
-    catégorie, et le total encore à gagner ;
+    catégorie, et le total encore à gagner, puis les **défis déjà faits** (les 15 plus récents,
+    avec leur catégorie et leurs points) ;
   - en colonnes, ce qui est propre à chaque personnage : **Dépensés** (points placés dans ses arbres
     / plafond par personnage), **À dépenser** (en vert), puis une colonne par arbre (**Métiers**,
     **Aventure**, **Progression**, au nom donné par le jeu) avec les points dépensés dans cet arbre ;
@@ -332,7 +333,7 @@ other language).*
 
 ## Version
 
-`2.22.0` : WoW Forever : les points d'Héritage et les défis, communs au compte, passent en haut à droite de la liste (même survol qu'avant) ; à la place de leurs colonnes, une colonne par arbre d'Héritage (Métiers, Aventure, Progression) avec les points qu'y a dépensés chaque personnage. Rien ne change sur Retail.
+`2.22.0` : WoW Forever : les points d'Héritage et les défis, communs au compte, passent en haut à droite de la liste (même survol qu'avant, plus la liste des défis déjà faits) ; à la place de leurs colonnes, une colonne par arbre d'Héritage (Métiers, Aventure, Progression) avec les points qu'y a dépensés chaque personnage. Rien ne change sur Retail.
 `2.21.1` : campagne « Avancée vers la galerie Primaire » (patch 12.1.7) ajoutée à la liste ; les Chroniques de Jaina, Tyr, des Titans et d'Alexstrasza sont écartées comme les autres Chroniques.
 `2.21.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.
 `2.20.0` : avec Polypode 2.32, la **fusion de deux fiches** d'un même personnage reporte sur la fiche gardée les informations de suivi les plus récentes (ou absentes) de l'autre fiche et son journal de quêtes s'il est plus récent ; l'autre fiche est ensuite oubliée.

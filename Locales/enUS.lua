@@ -320,4 +320,7 @@ P.AddTranslations(ns.L, "enUS", {
 	["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, avec leur rang : infobulle du personnage."] = "Legacy points spent by this character in this tree. Chosen bonuses, with their rank: character tooltip.",
 	["Défis faits / total, communs au compte du personnage joué."] = "Challenges done / total, shared by the current character's account.",
 	["Points gagnés par les défis, communs au compte du personnage joué / maximum. Autres comptes : infobulle de leurs personnages."] = "Points earned from challenges, shared by the current character's account / maximum. Other accounts: their characters' tooltip.",
+	["Aucun défi fait pour l'instant."] = "No challenge done yet.",
+	["Défis déjà faits (%d)"] = "Challenges already done (%d)",
+	["… et %d autres (page « Défis » du panneau Héritage)."] = "… and %d more (\"Challenges\" page of the Legacy panel).",
 })

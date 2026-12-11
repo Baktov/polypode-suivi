@@ -243,7 +243,8 @@ With Polypode 2.29 and later, the Tracker and Grid windows follow Polypode's **W
     (points earned / maximum) and **Challenges** (done / total). Hovering "Legacy": the reward
     track (next reward, points missing, and the two after it); hovering "Challenges": the 10
     challenges not done yet that award the most points, with their category, and the total still
-    to earn;
+    to earn, then the **challenges already done** (the 15 most recent, with their category and
+    points);
   - in columns, what belongs to each character: **Spent** (points placed in their trees / cap per
     character), **To spend** (in green), then one column per tree (**Professions**, **Adventure**,
     **Progression**, named by the game) with the points spent in that tree;

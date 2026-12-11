@@ -320,4 +320,7 @@ P.AddTranslations(ns.L, "deDE", {
 	["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, avec leur rang : infobulle du personnage."] = "Von diesem Charakter in diesem Baum ausgegebene Vermächtnispunkte. Gewählte Boni mit ihrem Rang: Tooltip des Charakters.",
 	["Défis faits / total, communs au compte du personnage joué."] = "Erledigte Herausforderungen / gesamt, gemeinsam für den Account des aktuellen Charakters.",
 	["Points gagnés par les défis, communs au compte du personnage joué / maximum. Autres comptes : infobulle de leurs personnages."] = "Durch Herausforderungen verdiente Punkte, gemeinsam für den Account des aktuellen Charakters / Maximum. Andere Accounts: Tooltip ihrer Charaktere.",
+	["Aucun défi fait pour l'instant."] = "Noch keine Herausforderung erledigt.",
+	["Défis déjà faits (%d)"] = "Bereits erledigte Herausforderungen (%d)",
+	["… et %d autres (page « Défis » du panneau Héritage)."] = "… und %d weitere (Seite „Herausforderungen“ des Vermächtnis-Fensters).",
 })

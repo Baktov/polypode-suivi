@@ -12,13 +12,15 @@ local L = ns.L
 --     prochains paliers du renom de la faction d'Héritage, infobulle de l'en-tête « Héritage » ;
 --   ns.AddLegacyChallengeLines(tooltip) — défis pas encore faits qui rapportent le plus de points
 --     (C_Traits.GetTraitCurrencyForAchievement), infobulle de l'en-tête « Défis » ; liste calculée
---     au premier survol, oubliée à chaque haut fait obtenu.
+--     au premier survol, oubliée à chaque haut fait obtenu ; puis les défis déjà faits, du plus
+--     récent au plus ancien (2.22.0).
 -- Fichier chargé avant Suivi.lua ; rien sur Retail (constantes de l'Héritage absentes).
 
 if (tonumber((select(4, GetBuildInfo()))) or 0) >= 100000 then return end
 
 local REWARD_LINES = 3 -- paliers montrés dans l'infobulle « Héritage »
 local CHALLENGE_LINES = 10 -- défis montrés dans l'infobulle « Défis »
+local DONE_LINES = 15 -- défis déjà faits montrés dans l'infobulle « Défis » (les plus récents)
 
 local cache = { names = {}, nodeTree = nil, challenges = nil }
 
@@ -200,22 +202,26 @@ end
 -- DÉFIS LES PLUS RENTABLES ----------------------------------------------------------------
 
 -- Défis pas encore faits qui rapportent des points, du plus rentable au moins rentable :
--- { points, name, category } ; et le total de points qu'ils rapportent.
+-- { points, name, category } ; le total de points qu'ils rapportent ; et les défis déjà faits,
+-- du plus récent au plus ancien : { points, name, category, date = aaaammjj }.
 local function Challenges()
 	if cache.challenges then
-		return cache.challenges, cache.challengePoints
+		return cache.challenges, cache.challengePoints, cache.done
 	end
 	local consts = Consts()
-	local list, total = {}, 0
+	local list, total, done = {}, 0, {}
 	if consts and GetCategoryList and GetCategoryNumAchievements and GetAchievementInfo
 		and C_Traits and C_Traits.GetTraitCurrencyForAchievement then
 		for _, categoryID in ipairs(GetCategoryList() or {}) do
 			local category = GetCategoryInfo and GetCategoryInfo(categoryID)
 			for index = 1, GetCategoryNumAchievements(categoryID) or 0 do
-				local ok, id, name, _, completed = pcall(GetAchievementInfo, categoryID, index)
-				if ok and id and not completed then
+				local ok, id, name, _, completed, month, day, year = pcall(GetAchievementInfo, categoryID, index)
+				if ok and id then
 					local points = C_Traits.GetTraitCurrencyForAchievement(consts.LEGACY_POINTS_TRAIT_CURRENCY_ID, id) or 0
-					if points > 0 then
+					if completed then
+						done[#done + 1] = { points = points, name = name, category = category,
+							date = ((tonumber(year) or 0) * 100 + (tonumber(month) or 0)) * 100 + (tonumber(day) or 0) }
+					elseif points > 0 then
 						list[#list + 1] = { points = points, name = name, category = category }
 						total = total + points
 					end
@@ -229,15 +235,41 @@ local function Challenges()
 		end
 		return (a.name or "") < (b.name or "")
 	end)
-	cache.challenges, cache.challengePoints = list, total
-	return list, total
+	table.sort(done, function(a, b)
+		if a.date ~= b.date then
+			return a.date > b.date
+		end
+		return (a.name or "") < (b.name or "")
+	end)
+	cache.challenges, cache.challengePoints, cache.done = list, total, done
+	return list, total, done
+end
+
+-- Défis déjà faits (personnage joué : les défis sont communs au compte), les plus récents d'abord.
+local function AddDoneLines(tooltip, done)
+	tooltip:AddLine(" ")
+	if #done == 0 then
+		tooltip:AddLine(L["Aucun défi fait pour l'instant."], 0.7, 0.7, 0.7, true)
+		return
+	end
+	tooltip:AddLine(L["Défis déjà faits (%d)"]:format(#done))
+	for i = 1, math.min(DONE_LINES, #done) do
+		local challenge = done[i]
+		local name = (challenge.name or "?") .. (challenge.category and ("  |cff999999" .. challenge.category .. "|r") or "")
+		tooltip:AddDoubleLine(name, challenge.points > 0 and L["%d pts"]:format(challenge.points) or "",
+			0.25, 1, 0.25, 0.7, 0.7, 0.7)
+	end
+	if #done > DONE_LINES then
+		tooltip:AddLine(L["… et %d autres (page « Défis » du panneau Héritage)."]:format(#done - DONE_LINES), 0.7, 0.7, 0.7, true)
+	end
 end
 
 function ns.AddLegacyChallengeLines(tooltip)
-	local list, total = Challenges()
+	local list, total, done = Challenges()
 	tooltip:AddLine(" ")
 	if #list == 0 then
 		tooltip:AddLine(L["Aucun défi restant ne rapporte de points."], 0.7, 0.7, 0.7, true)
+		AddDoneLines(tooltip, done)
 		return
 	end
 	tooltip:AddLine(L["Défis les plus rentables (personnage joué)"])
@@ -249,6 +281,7 @@ function ns.AddLegacyChallengeLines(tooltip)
 		end
 	end
 	tooltip:AddLine(L["En tout : %d points à gagner par %d défis."]:format(total, #list), 0.7, 0.7, 0.7, true)
+	AddDoneLines(tooltip, done)
 end
 
 local frame = CreateFrame("Frame")
