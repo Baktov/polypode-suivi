@@ -175,7 +175,6 @@ P.AddTranslations(ns.L, "deDE", {
 	["« Terminée ou à prendre » : pas dans le journal ; rendue ou non, selon ce que son Polypode Suivi a pu dire."] = "»Abgegeben oder anzunehmen«: nicht im Questlog; abgegeben oder nicht, je nachdem, was sein Polypode Suivi melden konnte.",
 	["Héritage"] = "Vermächtnis",
 	["Points d'Héritage"] = "Vermächtnispunkte",
-	["Points gagnés par les défis (communs au compte) / maximum."] = "Durch Herausforderungen verdiente Punkte (für das Konto) / Maximum.",
 	["Dépensés"] = "Ausgegeben",
 	["Points dépensés"] = "Ausgegebene Punkte",
 	["Points d'Héritage dépensés par ce personnage dans ses arbres / plafond par personnage. Détail par arbre : infobulle du personnage."] = "Von diesem Charakter in seinen Bäumen ausgegebene Vermächtnispunkte / Obergrenze pro Charakter. Details pro Baum: Tooltip des Charakters.",
@@ -184,7 +183,6 @@ P.AddTranslations(ns.L, "deDE", {
 	["Points d'Héritage que ce personnage peut encore placer dans ses arbres."] = "Vermächtnispunkte, die dieser Charakter noch in seinen Bäumen verteilen kann.",
 	["Défis"] = "Herausforderungen",
 	["Défis d'Héritage"] = "Vermächtnis-Herausforderungen",
-	["Défis faits / total."] = "Erledigte Herausforderungen / gesamt.",
 	["Coffre"] = "Schatzkammer",
 	["Grande chambre forte"] = "Große Schatzkammer",
 	["Cases débloquées / cases au total."] = "Freigeschaltete Plätze / Plätze gesamt.",
@@ -319,4 +317,7 @@ P.AddTranslations(ns.L, "deDE", {
 	["Afficher les renommées"] = "Ruhm anzeigen",
 	["Dans la fenêtre « Suivi de l'équipe », détaille les renommées de l'extension de chaque membre dans son infobulle. Inutile avec un seul compte Battle.net : les renommées y sont communes à tous les personnages. Réglage propre à ce personnage."] = "Zeigt im Fenster »Team-Tracker« im Tooltip jedes Mitglieds dessen Ruhm der Erweiterung. Unnötig mit nur einem Battle.net-Konto: der Ruhm ist dort für alle Charaktere gemeinsam. Einstellung pro Charakter.",
 	["Options du suivi"] = "Optionen des Trackers",
+	["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, avec leur rang : infobulle du personnage."] = "Von diesem Charakter in diesem Baum ausgegebene Vermächtnispunkte. Gewählte Boni mit ihrem Rang: Tooltip des Charakters.",
+	["Défis faits / total, communs au compte du personnage joué."] = "Erledigte Herausforderungen / gesamt, gemeinsam für den Account des aktuellen Charakters.",
+	["Points gagnés par les défis, communs au compte du personnage joué / maximum. Autres comptes : infobulle de leurs personnages."] = "Durch Herausforderungen verdiente Punkte, gemeinsam für den Account des aktuellen Charakters / Maximum. Andere Accounts: Tooltip ihrer Charaktere.",
 })

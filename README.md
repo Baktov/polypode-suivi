@@ -258,15 +258,19 @@ Avec Polypode 2.29 et suivants, les fenêtres Suivi et Grille suivent l'option *
   campagne ; en attendant, une nouvelle campagne commencée apparaît dans « Autres campagnes ».
 - Sur **WoW Forever**, tout ce qui est propre à Retail est masqué : boutons **Activités** et
   **Campagnes** (**Quêtes** prend leur place), colonnes Retail du résumé, saison dans l'en-tête,
-  options des campagnes et renommées. Le résumé suit à la place l'**Héritage** de chaque personnage :
-  colonnes **Héritage** (points gagnés, communs au compte / maximum), **Dépensés** (points placés dans
-  ses arbres / plafond par personnage), **À dépenser** (en vert) et **Défis** (faits / total) ;
-  infobulle : courrier, puis le même détail avec les points dépensés par arbre (Métiers, Aventure,
-  Progression) et, sous chaque arbre, les bonus choisis par ce personnage avec leur rang (« Nom 2/3 »).
-  Survol de l'en-tête **Héritage** : la piste de récompenses (prochaine récompense, points qui
-  manquent, et les deux suivantes) ; survol de l'en-tête **Défis** : les 10 défis pas encore faits
-  qui rapportent le plus de points, avec leur catégorie, et le total encore à gagner. Le panneau
-  Héritage du jeu n'a pas besoin d'être ouvert.
+  options des campagnes et renommées. Le résumé suit à la place l'**Héritage** :
+  - en haut à droite de la liste, ce qui est commun au **compte** du personnage joué : **Héritage**
+    (points gagnés / maximum) et **Défis** (faits / total). Survol de « Héritage » : la piste de
+    récompenses (prochaine récompense, points qui manquent, et les deux suivantes) ; survol de
+    « Défis » : les 10 défis pas encore faits qui rapportent le plus de points, avec leur
+    catégorie, et le total encore à gagner ;
+  - en colonnes, ce qui est propre à chaque personnage : **Dépensés** (points placés dans ses arbres
+    / plafond par personnage), **À dépenser** (en vert), puis une colonne par arbre (**Métiers**,
+    **Aventure**, **Progression**, au nom donné par le jeu) avec les points dépensés dans cet arbre ;
+  - infobulle d'un personnage : courrier, puis les points gagnés (ceux de son compte), dépensés, et
+    sous chaque arbre les bonus choisis avec leur rang (« Nom 2/3 »).
+
+  Le panneau Héritage du jeu n'a pas besoin d'être ouvert.
 
 ---
 
@@ -328,6 +332,7 @@ other language).*
 
 ## Version
 
+`2.22.0` : WoW Forever : les points d'Héritage et les défis, communs au compte, passent en haut à droite de la liste (même survol qu'avant) ; à la place de leurs colonnes, une colonne par arbre d'Héritage (Métiers, Aventure, Progression) avec les points qu'y a dépensés chaque personnage. Rien ne change sur Retail.
 `2.21.1` : campagne « Avancée vers la galerie Primaire » (patch 12.1.7) ajoutée à la liste ; les Chroniques de Jaina, Tyr, des Titans et d'Alexstrasza sont écartées comme les autres Chroniques.
 `2.21.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.
 `2.20.0` : avec Polypode 2.32, la **fusion de deux fiches** d'un même personnage reporte sur la fiche gardée les informations de suivi les plus récentes (ou absentes) de l'autre fiche et son journal de quêtes s'il est plus récent ; l'autre fiche est ensuite oubliée.

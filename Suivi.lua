@@ -2144,18 +2144,10 @@ local measure -- texte caché servant à mesurer les cellules
 -- l'en-tête) } ; une colonne d'écu par écu de la saison.
 local function MemberColumns()
 	if not IS_RETAIL then -- WoW Forever : colonnes de l'Héritage (section H)
-		return {
-			{ L["Héritage"], function(sections)
-				local legacy = sections.H or {}
-				local earned = tonumber(legacy.e)
-				if not earned then
-					return ""
-				end
-				return "|cffffd200" .. earned .. (legacy.m and ("/" .. legacy.m) or "") .. "|r"
-			end, id = "legacy", sort = function(sections)
-				return tonumber(sections.H and sections.H.e)
-			end, tip = { L["Points d'Héritage"], L["Points gagnés par les défis (communs au compte) / maximum."],
-				ns.AddLegacyRewardLines } },
+		-- Points gagnés et défis, communs au compte : encart en haut à droite de la liste
+		-- (UpdateLegacyBadges), plus en colonnes (2.22.0). Ici, par personnage : dépensés, à
+		-- dépenser, puis les points dépensés dans chaque arbre.
+		local columns = {
 			{ L["Dépensés"], function(sections)
 				local legacy = sections.H
 				local spent = LegacySpent(legacy)
@@ -2174,13 +2166,22 @@ local function MemberColumns()
 				return tonumber(sections.H and sections.H.u)
 			end, tip = { L["Points à dépenser"], L["Points d'Héritage que ce personnage peut encore "
 				.. "placer dans ses arbres."] } },
-			{ L["Défis"], function(sections)
-				local legacy = sections.H or {}
-				return legacy.d and (legacy.d .. "/" .. legacy.t) or ""
-			end, id = "challenges", sort = function(sections)
-				return tonumber(sections.H and sections.H.d)
-			end, tip = { L["Défis d'Héritage"], L["Défis faits / total."], ns.AddLegacyChallengeLines } },
 		}
+		-- Une colonne par arbre d'Héritage, au nom donné par le jeu (Métiers, Aventure, Progression).
+		for _, tree in ipairs(LegacyTrees() or {}) do
+			local field = "s" .. tostring(tree.id)
+			columns[#columns + 1] = { tree.name, function(sections)
+				local spent = tonumber(sections.H and sections.H[field])
+				if not spent then
+					return ""
+				end
+				return spent > 0 and tostring(spent) or "|cff9999990|r"
+			end, id = "legacyTree" .. tostring(tree.id), sort = function(sections)
+				return tonumber(sections.H and sections.H[field])
+			end, tip = { tree.name, L["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, "
+				.. "avec leur rang : infobulle du personnage."] } }
+		end
+		return columns
 	end
 	local columns = {
 		{ L["Coffre"], function(sections)
@@ -3144,6 +3145,40 @@ local function Build()
 	listPanel:SetPoint("TOPLEFT", 12, -36)
 	listPanel:SetPoint("BOTTOMRIGHT", -12, 12)
 
+	-- WoW Forever (2.22.0) : points d'Héritage et défis, communs au compte, en haut à droite de la
+	-- liste du résumé (« Héritage 120/500 · Défis 3/111 »), au lieu de deux colonnes qui
+	-- répétaient la même valeur sur chaque ligne. Valeurs du compte du personnage joué ; celles
+	-- des autres comptes restent dans l'infobulle de leurs personnages. Survol : piste de
+	-- récompenses, ou défis les plus rentables (Legacy.lua).
+	if not IS_RETAIL then
+		local function Badge(tip)
+			local badge = CreateFrame("Frame", nil, listPanel)
+			badge:SetSize(10, 16)
+			badge.text = badge:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightSmall"))
+			badge.text:SetPoint("RIGHT")
+			badge:EnableMouse(true)
+			badge:SetScript("OnEnter", function(self)
+				GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+				GameTooltip:AddLine(tip[1])
+				GameTooltip:AddLine(tip[2], 1, 1, 1, true)
+				if tip[3] then
+					pcall(tip[3], GameTooltip)
+				end
+				ShowTooltip()
+			end)
+			badge:SetScript("OnLeave", GameTooltip_Hide)
+			badge:Hide()
+			return badge
+		end
+		local challenges = Badge({ L["Défis d'Héritage"], L["Défis faits / total, communs au compte du personnage joué."],
+			ns.AddLegacyChallengeLines })
+		challenges:SetPoint("TOPRIGHT", listPanel, "TOPRIGHT", -10, -6)
+		local legacy = Badge({ L["Points d'Héritage"], L["Points gagnés par les défis, communs au compte du "
+			.. "personnage joué / maximum. Autres comptes : infobulle de leurs personnages."], ns.AddLegacyRewardLines })
+		legacy:SetPoint("RIGHT", challenges, "LEFT", -12, 0)
+		frame.legacyBadge, frame.challengeBadge = legacy, challenges
+	end
+
 	-- Poignée de redimensionnement (coin bas-droit, comme la fenêtre de Polypode), au-dessus de
 	-- la liste ; taille gardée par personnage.
 	local grip = CreateFrame("Button", nil, frame)
@@ -3457,10 +3492,28 @@ function P.RefreshSuivi()
 	collapseBtn.collapseAll = anyOpen
 	collapseBtn:SetText(anyOpen and L["Tout replier"] or L["Tout déplier"])
 	collapseBtn:SetShown(#headers > 0)
+	-- WoW Forever, résumé : encart Héritage / Défis du compte (voir Build).
+	local badgeLeft
+	if frame.legacyBadge then
+		local summary = not (settings.activityMode or settings.campaignMode or settings.questMode)
+		local legacy = summary and (OwnSections() or {}).H or {}
+		local function SetBadge(badge, text)
+			badge.text:SetText(text or "")
+			badge:SetWidth(math.max(10, badge.text:GetStringWidth()))
+			badge:SetShown(text ~= nil)
+		end
+		SetBadge(frame.legacyBadge, legacy.e and (L["Héritage"] .. " |cffffd200" .. legacy.e
+			.. (legacy.m and ("/" .. legacy.m) or "") .. "|r") or nil)
+		SetBadge(frame.challengeBadge, legacy.d and (L["Défis"] .. " |cffffd200" .. legacy.d .. "/" .. legacy.t .. "|r") or nil)
+		badgeLeft = (frame.legacyBadge:IsShown() and frame.legacyBadge)
+			or (frame.challengeBadge:IsShown() and frame.challengeBadge) or nil
+	end
 	listPanel.header:ClearAllPoints()
 	listPanel.header:SetPoint("TOPLEFT", 10, -8)
 	if #headers > 0 then
 		listPanel.header:SetPoint("RIGHT", collapseBtn, "LEFT", -6, 0)
+	elseif badgeLeft then
+		listPanel.header:SetPoint("RIGHT", badgeLeft, "LEFT", -12, 0)
 	else
 		listPanel.header:SetPoint("RIGHT", -10, 0)
 	end

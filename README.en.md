@@ -238,15 +238,19 @@ With Polypode 2.29 and later, the Tracker and Grid windows follow Polypode's **W
   started shows in "Other campaigns".
 - On **WoW Forever**, everything specific to Retail is hidden: **Activities** and **Campaigns**
   buttons (**Quests** takes their place), Retail columns of the summary, season in the header,
-  campaign and renown options. The summary follows instead each character's **Legacy**: columns
-  **Legacy** (points earned, shared by the account / maximum), **Spent** (points placed in their
-  trees / cap per character), **To spend** (in green) and **Challenges** (done / total); tooltip:
-  mail, then the same details with the points spent per tree (Professions, Adventure,
-  Progression) and, under each tree, the bonuses chosen by this character with their rank ("Name 2/3").
-  Hovering the **Legacy** header: the reward track (next reward, points missing, and the two
-  after it); hovering the **Challenges** header: the 10 challenges not done yet that award the most
-  points, with their category, and the total still to earn. The game's Legacy panel does not need
-  to be opened.
+  campaign and renown options. The summary follows instead the **Legacy**:
+  - at the top right of the list, what the current character's **account** shares: **Legacy**
+    (points earned / maximum) and **Challenges** (done / total). Hovering "Legacy": the reward
+    track (next reward, points missing, and the two after it); hovering "Challenges": the 10
+    challenges not done yet that award the most points, with their category, and the total still
+    to earn;
+  - in columns, what belongs to each character: **Spent** (points placed in their trees / cap per
+    character), **To spend** (in green), then one column per tree (**Professions**, **Adventure**,
+    **Progression**, named by the game) with the points spent in that tree;
+  - a character's tooltip: mail, then the points earned (their account's), spent, and under each
+    tree the chosen bonuses with their rank ("Name 2/3").
+
+  The game's Legacy panel does not need to be opened.
 
 ---
 

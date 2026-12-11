@@ -175,7 +175,6 @@ P.AddTranslations(ns.L, "enUS", {
 	["« Terminée ou à prendre » : pas dans le journal ; rendue ou non, selon ce que son Polypode Suivi a pu dire."] = "\"Turned in or to take\": not in the log; turned in or not, depending on what its Polypode Suivi could tell.",
 	["Héritage"] = "Legacy",
 	["Points d'Héritage"] = "Legacy points",
-	["Points gagnés par les défis (communs au compte) / maximum."] = "Points earned by challenges (shared by the account) / maximum.",
 	["Dépensés"] = "Spent",
 	["Points dépensés"] = "Points spent",
 	["Points d'Héritage dépensés par ce personnage dans ses arbres / plafond par personnage. Détail par arbre : infobulle du personnage."] = "Legacy points spent by this character in its trees / cap per character. Details per tree: character tooltip.",
@@ -184,7 +183,6 @@ P.AddTranslations(ns.L, "enUS", {
 	["Points d'Héritage que ce personnage peut encore placer dans ses arbres."] = "Legacy points this character can still place in its trees.",
 	["Défis"] = "Challenges",
 	["Défis d'Héritage"] = "Legacy challenges",
-	["Défis faits / total."] = "Challenges done / total.",
 	["Coffre"] = "Vault",
 	["Grande chambre forte"] = "Great Vault",
 	["Cases débloquées / cases au total."] = "Unlocked slots / total slots.",
@@ -319,4 +317,7 @@ P.AddTranslations(ns.L, "enUS", {
 	["Afficher les renommées"] = "Show renown",
 	["Dans la fenêtre « Suivi de l'équipe », détaille les renommées de l'extension de chaque membre dans son infobulle. Inutile avec un seul compte Battle.net : les renommées y sont communes à tous les personnages. Réglage propre à ce personnage."] = "In the \"Team tracker\" window, details each member's expansion renown in its tooltip. Useless with a single Battle.net account: renown is shared by all characters there. Per-character setting.",
 	["Options du suivi"] = "Tracker options",
+	["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, avec leur rang : infobulle du personnage."] = "Legacy points spent by this character in this tree. Chosen bonuses, with their rank: character tooltip.",
+	["Défis faits / total, communs au compte du personnage joué."] = "Challenges done / total, shared by the current character's account.",
+	["Points gagnés par les défis, communs au compte du personnage joué / maximum. Autres comptes : infobulle de leurs personnages."] = "Points earned from challenges, shared by the current character's account / maximum. Other accounts: their characters' tooltip.",
 })

@@ -175,7 +175,6 @@ P.AddTranslations(ns.L, "itIT", {
 	["« Terminée ou à prendre » : pas dans le journal ; rendue ou non, selon ce que son Polypode Suivi a pu dire."] = "«Consegnata o da prendere»: non è nel registro; consegnata o no, secondo quanto ha potuto dire il suo Polypode Suivi.",
 	["Héritage"] = "Eredità",
 	["Points d'Héritage"] = "Punti Eredità",
-	["Points gagnés par les défis (communs au compte) / maximum."] = "Punti ottenuti con le sfide (comuni all'account) / massimo.",
 	["Dépensés"] = "Spesi",
 	["Points dépensés"] = "Punti spesi",
 	["Points d'Héritage dépensés par ce personnage dans ses arbres / plafond par personnage. Détail par arbre : infobulle du personnage."] = "Punti Eredità spesi da questo personaggio nei suoi alberi / limite per personaggio. Dettaglio per albero: suggerimento del personaggio.",
@@ -184,7 +183,6 @@ P.AddTranslations(ns.L, "itIT", {
 	["Points d'Héritage que ce personnage peut encore placer dans ses arbres."] = "Punti Eredità che questo personaggio può ancora mettere nei suoi alberi.",
 	["Défis"] = "Sfide",
 	["Défis d'Héritage"] = "Sfide dell'Eredità",
-	["Défis faits / total."] = "Sfide fatte / totale.",
 	["Coffre"] = "Forziere",
 	["Grande chambre forte"] = "Grande Forziere",
 	["Cases débloquées / cases au total."] = "Caselle sbloccate / caselle totali.",
@@ -319,4 +317,7 @@ P.AddTranslations(ns.L, "itIT", {
 	["Afficher les renommées"] = "Mostra la fama",
 	["Dans la fenêtre « Suivi de l'équipe », détaille les renommées de l'extension de chaque membre dans son infobulle. Inutile avec un seul compte Battle.net : les renommées y sont communes à tous les personnages. Réglage propre à ce personnage."] = "Nella finestra «Monitoraggio della squadra», dettaglia la fama dell'espansione di ogni membro nel suo suggerimento. Inutile con un solo account Battle.net: la fama vi è comune a tutti i personaggi. Impostazione propria di questo personaggio.",
 	["Options du suivi"] = "Opzioni del monitoraggio",
+	["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, avec leur rang : infobulle du personnage."] = "Punti Eredità spesi da questo personaggio in questo albero. Bonus scelti, con il loro grado: tooltip del personaggio.",
+	["Défis faits / total, communs au compte du personnage joué."] = "Sfide completate / totale, comuni all'account del personaggio attuale.",
+	["Points gagnés par les défis, communs au compte du personnage joué / maximum. Autres comptes : infobulle de leurs personnages."] = "Punti guadagnati con le sfide, comuni all'account del personaggio attuale / massimo. Altri account: tooltip dei loro personaggi.",
 })

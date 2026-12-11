@@ -175,7 +175,6 @@ P.AddTranslations(ns.L, "ptBR", {
 	["« Terminée ou à prendre » : pas dans le journal ; rendue ou non, selon ce que son Polypode Suivi a pu dire."] = "\"Entregue ou a pegar\": não está no registro; entregue ou não, conforme o que o Polypode Suivi dele pôde informar.",
 	["Héritage"] = "Legado",
 	["Points d'Héritage"] = "Pontos de Legado",
-	["Points gagnés par les défis (communs au compte) / maximum."] = "Pontos ganhos com os desafios (comuns à conta) / máximo.",
 	["Dépensés"] = "Gastos",
 	["Points dépensés"] = "Pontos gastos",
 	["Points d'Héritage dépensés par ce personnage dans ses arbres / plafond par personnage. Détail par arbre : infobulle du personnage."] = "Pontos de Legado gastos por este personagem nas árvores dele / limite por personagem. Detalhes por árvore: dica do personagem.",
@@ -184,7 +183,6 @@ P.AddTranslations(ns.L, "ptBR", {
 	["Points d'Héritage que ce personnage peut encore placer dans ses arbres."] = "Pontos de Legado que este personagem ainda pode colocar nas árvores dele.",
 	["Défis"] = "Desafios",
 	["Défis d'Héritage"] = "Desafios do Legado",
-	["Défis faits / total."] = "Desafios feitos / total.",
 	["Coffre"] = "Cofre",
 	["Grande chambre forte"] = "Grande Cofre",
 	["Cases débloquées / cases au total."] = "Espaços desbloqueados / espaços no total.",
@@ -319,4 +317,7 @@ P.AddTranslations(ns.L, "ptBR", {
 	["Afficher les renommées"] = "Mostrar o renome",
 	["Dans la fenêtre « Suivi de l'équipe », détaille les renommées de l'extension de chaque membre dans son infobulle. Inutile avec un seul compte Battle.net : les renommées y sont communes à tous les personnages. Réglage propre à ce personnage."] = "Na janela \"Acompanhamento da equipe\", detalha o renome da expansão de cada membro na dica dele. Inútil com uma só conta Battle.net: o renome é comum a todos os personagens lá. Configuração própria deste personagem.",
 	["Options du suivi"] = "Opções do acompanhamento",
+	["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, avec leur rang : infobulle du personnage."] = "Pontos de Legado gastos por este personagem nesta árvore. Bônus escolhidos, com sua classificação: dica do personagem.",
+	["Défis faits / total, communs au compte du personnage joué."] = "Desafios feitos / total, comuns à conta do personagem atual.",
+	["Points gagnés par les défis, communs au compte du personnage joué / maximum. Autres comptes : infobulle de leurs personnages."] = "Pontos ganhos com desafios, comuns à conta do personagem atual / máximo. Outras contas: dica dos seus personagens.",
 })
