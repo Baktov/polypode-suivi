@@ -208,6 +208,7 @@ ns.CAMPAIGNS = {
 	{ expansion = MIDNIGHT, patch = "12.1", name = "L'appel du Vide", ids = { 333 } },
 	{ expansion = MIDNIGHT, patch = "12.1", name = "La malédiction d'Ula'tek", ids = { 324, 332 } },
 	{ expansion = MIDNIGHT, patch = "12.1.5", name = "La Promesse de demain", ids = { 349 } },
+	{ expansion = MIDNIGHT, patch = "12.1.7", name = "Avancée vers la galerie Primaire", ids = { 351 } },
 }
 
 -- Campagnes du relevé écartées à la consolidation (rattrapage, tests, « passer l'introduction »,
@@ -218,8 +219,8 @@ ns.CAMPAIGNS_IGNORED = {
 	3, 130, 133, 134, 135, 136, 137, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 153,
 	154, 155, 156, 157, 160, 161, 162, 163, 164, 167, 168, 190, 191, 193, 198, 199, 200, 203, 206, 207,
 	208, 212, 213, 214, 221, 229, 230, 233, 234, 241, 257, 261, 262, 263, 266, 268, 273, 274, 276, 279,
-	281, 285, 287, 311, 313, 314, 315, 316, 318, 319, 320, 321, 322, 323, 328, 334, 335, 336, 337, 345,
-	346, 352, 357, 358, 359, 382,
+	281, 285, 287, 311, 313, 314, 315, 316, 318, 319, 320, 321, 322, 323, 328, 334, 335, 336, 337, 344,
+	345, 346, 348, 350, 352, 357, 358, 359, 378, 382,
 }
 
 -- Quêtes de proie de la Traque et leur difficulté (1 Normal, 2 Difficile, 3 Cauchemar), reprises

@@ -328,6 +328,7 @@ other language).*
 
 ## Version
 
+`2.21.1` : campagne « Avancée vers la galerie Primaire » (patch 12.1.7) ajoutée à la liste ; les Chroniques de Jaina, Tyr, des Titans et d'Alexstrasza sont écartées comme les autres Chroniques.
 `2.21.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.
 `2.20.0` : avec Polypode 2.32, la **fusion de deux fiches** d'un même personnage reporte sur la fiche gardée les informations de suivi les plus récentes (ou absentes) de l'autre fiche et son journal de quêtes s'il est plus récent ; l'autre fiche est ensuite oubliée.
 `2.19.0` : avec Polypode 2.29, les fenêtres Suivi et Grille s'ouvrent en **tiroir** contre la fenêtre Polypode, s'y aimantent ou prennent la place de la **fenêtre unique**, selon l'option « Placement des fenêtres » de Polypode.
