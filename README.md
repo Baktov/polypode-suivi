@@ -259,29 +259,30 @@ Avec Polypode 2.29 et suivants, les fenêtres Suivi et Grille suivent l'option *
 - Sur **WoW Forever**, tout ce qui est propre à Retail est masqué : boutons **Activités** et
   **Campagnes** (**Quêtes** prend leur place), colonnes Retail du résumé, saison dans l'en-tête,
   options des campagnes et renommées. Le résumé suit à la place l'**Héritage** et quelques quêtes
-  propres à Forever, en deux groupes de colonnes séparés par des traits verticaux :
+  propres à Forever, en deux groupes de colonnes, chacun titré au-dessus de ses colonnes :
   - **Héritage** : au-dessus du groupe, centrés, les points gagnés et les défis du **compte** du
     personnage joué (« Héritage 12/65 · Défis 3/111 ») ; survol : la piste de récompenses, les 10
     défis pas encore faits qui rapportent le plus de points et les **défis déjà faits** (les 15 plus
-    récents). Colonnes par personnage : **Dépensés** (points placés dans ses arbres / plafond),
-    **À dépenser** (en vert), puis une colonne par arbre (**Métiers**, **Aventure**, **Progression**,
+    récents). Colonnes par personnage : **Dépensés** (points placés dans ses arbres / plafond ; en
+    vert avec entre parenthèses les points encore à dépenser, par exemple « 0/1 (1) »), puis une colonne par arbre (**Métiers**, **Aventure**, **Progression**,
     au nom donné par le jeu) ;
   - **Découverte** : **Livres** (livres de bibliothèque rendus / livres de votre faction, « +n » en
     jaune pour ceux trouvés pas encore rendus), **Sac** (étapes de la chaîne cachée du sac de
     couchage douillet, ou coche s'il est obtenu), **Accès** (accès aux donjons et raids obtenus sur
-    6 : Maraudon, Profondeurs de Rochenoire, Scholomance, sommet du pic Rochenoire, Cœur du Magma,
-    repaire d'Onyxia ; « +n » en jaune pour ceux commencés) ;
+    5 : Maraudon, Profondeurs de Rochenoire, Scholomance, sommet du pic Rochenoire, repaire
+    d'Onyxia ; « +n » en jaune pour ceux commencés ; pas de Cœur du Magma, pas encore ouvert sur
+    Forever) ;
   - **survol d'une case** : le détail de sa colonne pour ce personnage (Héritage : points, bonus
     choisis dans chaque arbre ; livres et prochaine récompense de la bibliothèque ; étape du sac ;
     chaque accès avec ses étapes faites) ; survol du nom : courrier ;
-  - **clic sur un personnage** : une ligne par donjon et raid se déplie dessous, avec les étapes
-    faites et la prochaine étape (en jaune si elle est dans le journal) ; survol d'une de ces
-    lignes : toutes les étapes, faites, en cours ou à faire. Nouveau clic : replié (gardé par
+  - **clic sur un personnage** : une ligne par donjon (en bleu) et raid (en orange) se déplie
+    dessous, « Donjon (41) : Maraudon » avec entre parenthèses le niveau demandé par la première
+    quête, puis la prochaine étape (en jaune si elle est dans le journal) ; dans la colonne
+    **Accès**, les étapes faites (« 2/8 ») ou une coche ; survol d'une de ces lignes : toutes les étapes, faites, en cours ou à faire. Nouveau clic : replié (gardé par
     personnage).
 
   Le panneau Héritage du jeu n'a pas besoin d'être ouvert. Les identifiants des quêtes et des
-  objets ont été relevés dans les données de NaowhForever (panneau « Découverte »), qui donne aussi
-  le chemin de chaque étape (Suivi n'en a pas besoin pour fonctionner).
+  objets et les niveaux ont été relevés dans les données de NaowhForever (panneau « Découverte »).
 
 ---
 
@@ -343,7 +344,7 @@ other language).*
 
 ## Version
 
-`2.23.0` : allemand : guillemets » « à la place de „ “ ; WoW Forever : nouvelles colonnes **Livres** (bibliothèque), **Sac** (sac de couchage douillet) et **Accès** (donjons et raids) ; groupes **Héritage** (points et défis du compte au-dessus, à la place de l'encart en haut à droite) et **Découverte** séparés par des traits verticaux ; survol d'une case = détail de sa colonne ; clic sur un personnage = ses accès dépliés, étape par étape. Rien ne change sur Retail.
+`2.23.0` : allemand : guillemets » « à la place de „ “ ; WoW Forever : nouvelles colonnes **Livres** (bibliothèque), **Sac** (sac de couchage douillet) et **Accès** (donjons et raids) ; groupes **Héritage** (points et défis du compte au-dessus, à la place de l'encart en haut à droite) et **Découverte** ; colonne « À dépenser » fondue dans **Dépensés** (en vert, « 0/1 (1) ») ; survol d'une case = détail de sa colonne ; clic sur un personnage = ses accès dépliés (donjons en bleu, raid en orange, niveau de la première quête, étapes dans la colonne Accès). Rien ne change sur Retail.
 `2.22.0` : WoW Forever : les points d'Héritage et les défis, communs au compte, passent en haut à droite de la liste (même survol qu'avant, plus la liste des défis déjà faits) ; à la place de leurs colonnes, une colonne par arbre d'Héritage (Métiers, Aventure, Progression) avec les points qu'y a dépensés chaque personnage. Rien ne change sur Retail.
 `2.21.1` : campagne « Avancée vers la galerie Primaire » (patch 12.1.7) ajoutée à la liste ; les Chroniques de Jaina, Tyr, des Titans et d'Alexstrasza sont écartées comme les autres Chroniques.
 `2.21.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.

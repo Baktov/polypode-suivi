@@ -49,17 +49,17 @@ local SLEEPING_BAG = {
 }
 
 -- Accès aux donjons puis aux raids : instance (nom par GetRealZoneText), objet donné (clé,
--- amulette...) ou nil, nom de repli, et quêtes de la chaîne dans l'ordre, par faction (la dernière
--- donne l'accès).
+-- amulette...) ou nil, nom de repli, niveau demandé par la première quête (nombre ou par faction),
+-- et quêtes de la chaîne dans l'ordre, par faction (la dernière donne l'accès). Pas de Cœur du
+-- Magma : pas encore ouvert sur Forever.
 local ACCESS = {
-	{ instance = 349, item = 17191, name = "Maraudon", steps = { A = { 7044, 7046 } } },
-	{ instance = 230, item = 11000, name = "Blackrock Depths", steps = { A = { 3801, 3802 } } },
-	{ instance = 289, item = 13704, name = "Scholomance", steps = {
+	{ instance = 349, item = 17191, name = "Maraudon", level = 41, steps = { A = { 7044, 7046 } } },
+	{ instance = 230, item = 11000, name = "Blackrock Depths", level = 48, steps = { A = { 3801, 3802 } } },
+	{ instance = 289, item = 13704, name = "Scholomance", level = 50, steps = {
 		A = { 5092, 5097, 5533, 5537, 5538, 5801, 5803, 5505 },
 		H = { 5096, 5098, 838, 964, 5514, 5802, 5804, 5511 } } },
-	{ instance = 229, item = 12344, name = "Upper Blackrock Spire", steps = { A = { 4742, 4743 } } },
-	{ raid = true, instance = 409, name = "Molten Core", steps = { A = { 7848 } } },
-	{ raid = true, instance = 249, item = 16309, name = "Onyxia's Lair", steps = {
+	{ instance = 229, item = 12344, name = "Upper Blackrock Spire", level = 57, steps = { A = { 4742, 4743 } } },
+	{ raid = true, instance = 249, item = 16309, name = "Onyxia's Lair", level = { A = 48, H = 55 }, steps = {
 		A = { 4182, 4183, 4184, 4185, 4186, 4223, 4224, 4241, 4242, 4264, 4282, 4322, 6402, 6403, 6501, 6502 },
 		H = { 4903, 4941, 4974, 6566, 6567, 6568, 6569, 6570, 6582, 6583, 6584, 6585, 6601, 6602 } } },
 }
@@ -69,6 +69,7 @@ end
 
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t"
 local GREEN, YELLOW, GREY = "|cff40ff40", "|cffffd200", "|cff999999"
+local DUNGEON_COLOR, RAID_COLOR = "|cff70c0ff", "|cffff9040"
 
 local function Side()
 	return UnitFactionGroup("player") == "Horde" and "H" or "A"
@@ -214,12 +215,21 @@ local function AccessName(entry)
 	return item and (name .. " " .. GREY .. "(" .. item .. ")|r") or name
 end
 
-local function QuestName(id)
-	return (ns.QuestTitle and ns.QuestTitle(id)) or L["Quête n° %s"]:format(id)
-end
-
 local function Chain(K, n)
 	return ACCESS[n].steps[K and K.f == "H" and "H" or "A"]
+end
+
+-- Libellé d'un accès : « Donjon (41) : nom (objet) », en bleu pour un donjon, en orange pour un
+-- raid ; niveau demandé par la première quête de la chaîne (faction du personnage).
+local function AccessLabel(K, n)
+	local entry = ACCESS[n]
+	local level = type(entry.level) == "table" and entry.level[K and K.f == "H" and "H" or "A"] or entry.level
+	return (entry.raid and RAID_COLOR or DUNGEON_COLOR)
+		.. (entry.raid and L["Raid (%d) : %s"] or L["Donjon (%d) : %s"]):format(level or 0, AccessName(entry)) .. "|r"
+end
+
+local function QuestName(id)
+	return (ns.QuestTitle and ns.QuestTitle(id)) or L["Quête n° %s"]:format(id)
 end
 
 -- Infobulles des colonnes, pour un personnage : première ligne = titre.
@@ -258,12 +268,8 @@ ns.DiscoveryTips = {
 		if not (K and K.a) then
 			return lines
 		end
-		local states = tostring(K.a)
-		for n, entry in ipairs(ACCESS) do
-			local state = states:sub(n, n)
-			local done = Count(K["a" .. n])
-			local mark = state == "1" and CHECK or (done .. "/" .. #Chain(K, n))
-			lines[#lines + 1] = (entry.raid and L["Raid : %s"] or L["Donjon : %s"]):format(AccessName(entry)) .. "  " .. mark
+		for n in ipairs(ACCESS) do
+			lines[#lines + 1] = AccessLabel(K, n) .. "  " .. ns.DiscoveryAccessCell(K, n)
 		end
 		return lines
 	end,
@@ -272,36 +278,42 @@ ns.DiscoveryTips = {
 -- Lignes dépliées sous un personnage : une par accès. ns.DiscoveryAccessCount = nombre d'accès.
 ns.DiscoveryAccessCount = #ACCESS
 
--- Texte de la ligne d'un accès : nom, étapes faites, puis la prochaine étape.
-function ns.DiscoveryAccessRow(K, n)
-	local entry = ACCESS[n]
-	local chain = Chain(K, n)
-	local states = tostring(K and K["a" .. n] or "")
-	local done = Count(states)
-	local text = (entry.raid and L["Raid : %s"] or L["Donjon : %s"]):format(AccessName(entry))
-	if states:sub(#chain, #chain) == "1" or tostring(K and K.a or ""):sub(n, n) == "1" then
-		return text .. "  " .. CHECK
+local function Obtained(K, n)
+	return tostring(K and K.a or ""):sub(n, n) == "1"
+end
+
+-- Compteur d'un accès (colonne Accès d'une ligne dépliée) : coche si obtenu, sinon étapes faites.
+function ns.DiscoveryAccessCell(K, n)
+	if Obtained(K, n) then
+		return CHECK
 	end
-	local nextStep
-	for i, quest in ipairs(chain) do
+	local done = Count(K and K["a" .. n])
+	return (done > 0 and YELLOW or GREY) .. done .. "/" .. #Chain(K, n) .. "|r"
+end
+
+-- Texte de la ligne d'un accès : libellé, puis la prochaine étape (jaune si dans le journal).
+function ns.DiscoveryAccessRow(K, n)
+	local text = AccessLabel(K, n)
+	if Obtained(K, n) then
+		return text
+	end
+	local states = tostring(K and K["a" .. n] or "")
+	for i, quest in ipairs(Chain(K, n)) do
 		if states:sub(i, i) ~= "1" then
-			nextStep = (states:sub(i, i) == "2" and YELLOW or GREY) .. QuestName(quest) .. "|r"
-			break
+			return text .. "  " .. (states:sub(i, i) == "2" and YELLOW or GREY) .. QuestName(quest) .. "|r"
 		end
 	end
-	return text .. "  " .. done .. "/" .. #chain .. (nextStep and ("  " .. nextStep) or "")
+	return text
 end
 
 -- Infobulle de la ligne d'un accès : toutes les étapes, faites, en cours ou à faire.
 function ns.DiscoveryAccessTooltip(K, n)
-	local entry = ACCESS[n]
-	local lines = { (entry.raid and L["Raid : %s"] or L["Donjon : %s"]):format(AccessName(entry)) }
+	local lines = { AccessLabel(K, n) }
 	local states = tostring(K and K["a" .. n] or "")
 	for i, quest in ipairs(Chain(K, n)) do
 		local state = states:sub(i, i)
 		local mark = state == "1" and CHECK or state == "2" and (YELLOW .. L["en cours"] .. "|r") or (GREY .. L["à faire"] .. "|r")
 		lines[#lines + 1] = i .. ". " .. QuestName(quest) .. "  " .. mark
 	end
-	lines[#lines + 1] = GREY .. L["Chemin de chaque étape : panneau Découverte de NaowhForever."] .. "|r"
 	return lines
 end

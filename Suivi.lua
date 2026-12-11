@@ -2195,18 +2195,16 @@ local function MemberColumns()
 				if not spent then
 					return ""
 				end
-				return spent .. (legacy.x and ("/" .. legacy.x) or "")
+				local text = spent .. (legacy.x and ("/" .. legacy.x) or "")
+				local unspent = tonumber(legacy.u)
+				if unspent and unspent > 0 then
+					return "|cff40ff40" .. text .. " (" .. unspent .. ")|r"
+				end
+				return text
 			end, id = "legacySpent", cellTip = LegacyTip, sort = function(sections)
 				return LegacySpent(sections.H)
 			end, tip = { L["Points dépensés"], L["Points d'Héritage dépensés par ce personnage dans ses "
-				.. "arbres / plafond par personnage. Détail par arbre : infobulle du personnage."] } },
-			{ L["À dépenser"], group = LEGACY, function(sections)
-				local unspent = tonumber(sections.H and sections.H.u)
-				return (unspent and unspent > 0) and ("|cff40ff40" .. unspent .. "|r") or ""
-			end, id = "legacyUnspent", cellTip = LegacyTip, sort = function(sections)
-				return tonumber(sections.H and sections.H.u)
-			end, tip = { L["Points à dépenser"], L["Points d'Héritage que ce personnage peut encore "
-				.. "placer dans ses arbres."] } },
+				.. "arbres / plafond par personnage ; en vert, entre parenthèses : points encore à dépenser."] } },
 		}
 		-- Une colonne par arbre d'Héritage, au nom donné par le jeu (Métiers, Aventure, Progression).
 		for _, tree in ipairs(LegacyTrees() or {}) do
@@ -2523,7 +2521,7 @@ local function BuildMemberTable(items)
 			span.label = L["Découverte"]
 		end
 	end
-	memberColumns.spans = spans -- traits verticaux entre les groupes, sur chaque ligne (LayoutCells)
+	memberColumns.spans = spans -- libellés des groupes, ligne des groupes (LayoutCells)
 	-- Lignes dépliées (WoW Forever) : une par accès sous chaque personnage déplié.
 	if ns.DiscoveryAccessRow and ns.DiscoveryAccessCount then
 		local expanded = SuiviSettings().expandedAccess or {}
@@ -2537,7 +2535,15 @@ local function BuildMemberTable(items)
 				if item.expanded then
 					for n = 1, ns.DiscoveryAccessCount do
 						index = index + 1
-						table.insert(items, index, { accessRow = true, key = item.key, access = n })
+						local accessItem = { accessRow = true, key = item.key, access = n, cells = {} }
+						for i, column in ipairs(columns) do
+							accessItem.cells[i] = ""
+							if column.id == "access" and memberColumns[i] > 0 then
+								accessItem.cells[i] = ns.DiscoveryAccessCell(sections.K, n)
+								memberColumns[i] = math.max(memberColumns[i], Width(accessItem.cells[i]))
+							end
+						end
+						table.insert(items, index, accessItem)
 					end
 				end
 			end
@@ -2629,7 +2635,9 @@ local function LayoutCells(row, data)
 			cell:SetText(cells[i] or "")
 			cell:Show()
 			offset = offset - width - COLUMN_GAP
-			firstCell = cell
+			if not data.accessRow or (cells[i] or "") ~= "" then
+				firstCell = cell
+			end
 			local tip = data.tips and data.tips[i]
 			local cellTip = data.cellTips and data.cellTips[i]
 			if tip or cellTip then
@@ -2653,23 +2661,22 @@ local function LayoutCells(row, data)
 		row.cells[i]:Hide()
 	end
 	-- Groupes de colonnes (WoW Forever) : bornes de chaque groupe (décalages depuis le bord droit,
-	-- colonnes masquées ignorées), libellé centré sur la ligne des groupes (survol : tip du groupe)
-	-- et traits verticaux entre les groupes, sur chaque ligne du tableau sauf les lignes dépliées.
+	-- colonnes masquées ignorées : right = la plus à droite, left = la plus à gauche), libellé
+	-- centré au-dessus de ses colonnes sur la ligne des groupes (survol : tip du groupe).
 	row.groupLabels = row.groupLabels or {}
-	row.separators = row.separators or {}
-	local shown, lines = 0, 0
-	local spans = (data.groupHeader or data.cells) and not data.accessRow and memberColumns.spans or {}
+	local shown = 0
+	local spans = data.groupHeader and memberColumns.spans or {}
 	for _, span in ipairs(spans) do
 		local left, right
 		for i = span.first, span.last do
 			local pos = positions[i]
 			if pos then
-				right = right or pos.right
-				left = pos.right - pos.width
+				right = math.max(right or pos.right, pos.right)
+				left = math.min(left or (pos.right - pos.width), pos.right - pos.width)
 			end
 		end
 		if left then
-			if data.groupHeader then
+			do
 				shown = shown + 1
 				local label = row.groupLabels[shown]
 				if not label then
@@ -2705,30 +2712,11 @@ local function LayoutCells(row, data)
 				label.hover:SetAllPoints(label)
 				label.hover:SetShown(span.tip ~= nil)
 			end
-			for _, x in ipairs({ left - COLUMN_GAP / 2, right + COLUMN_GAP / 2 }) do
-				if x < -4 then -- pas de trait contre le bord droit
-					lines = lines + 1
-					local line = row.separators[lines]
-					if not line then
-						line = row:CreateTexture(nil, "ARTWORK")
-						line:SetColorTexture(1, 0.82, 0, 0.3)
-						line:SetWidth(1)
-						row.separators[lines] = line
-					end
-					line:ClearAllPoints()
-					line:SetPoint("TOP", row, "TOPRIGHT", x, 1)
-					line:SetPoint("BOTTOM", row, "BOTTOMRIGHT", x, -1)
-					line:Show()
-				end
-			end
 		end
 	end
 	for i = shown + 1, #row.groupLabels do
 		row.groupLabels[i]:Hide()
 		row.groupLabels[i].hover:Hide()
-	end
-	for i = lines + 1, #row.separators do
-		row.separators[i]:Hide()
 	end
 	return firstCell
 end
