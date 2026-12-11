@@ -260,7 +260,7 @@ local function AddDoneLines(tooltip, done)
 			0.25, 1, 0.25, 0.7, 0.7, 0.7)
 	end
 	if #done > DONE_LINES then
-		tooltip:AddLine(L["… et %d autres (page « Défis » du panneau Héritage)."]:format(#done - DONE_LINES), 0.7, 0.7, 0.7, true)
+		tooltip:AddLine(L["... et %d autres (page « Défis » du panneau Héritage)."]:format(#done - DONE_LINES), 0.7, 0.7, 0.7, true)
 	end
 end
 

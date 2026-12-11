@@ -248,10 +248,20 @@ With Polypode 2.29 and later, the Tracker and Grid windows follow Polypode's **W
   - in columns, what belongs to each character: **Spent** (points placed in their trees / cap per
     character), **To spend** (in green), then one column per tree (**Professions**, **Adventure**,
     **Progression**, named by the game) with the points spent in that tree;
+  - still in columns, a few quests specific to Forever: **Books** (library books handed in / books
+    of your faction, "+n" in yellow for those found but not handed in yet), **Bag** (steps of the
+    Cozy Sleeping Bag's hidden chain, or a check mark once obtained), **Dungeons** and **Raids**
+    (access obtained: quest turned in, or key / amulet owned);
+  - a group row above the headers gathers these columns: **Legacy**, **Discovery** (books, bag),
+    **Access** (dungeons, raids);
   - a character's tooltip: mail, then the points earned (their account's), spent, and under each
-    tree the chosen bonuses with their rank ("Name 2/3").
+    tree the chosen bonuses with their rank ("Name 2/3"); then discovery: books (and the next
+    library reward), sleeping bag step, and each dungeon and raid access (done, in progress or not
+    started).
 
-  The game's Legacy panel does not need to be opened.
+  The game's Legacy panel does not need to be opened. The quest and item IDs were taken from
+  NaowhForever's "Discovery" panel, which also shows the way to each step (Tracker does not need it
+  to work).
 
 ---
 

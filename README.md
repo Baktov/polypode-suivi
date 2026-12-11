@@ -268,10 +268,20 @@ Avec Polypode 2.29 et suivants, les fenêtres Suivi et Grille suivent l'option *
   - en colonnes, ce qui est propre à chaque personnage : **Dépensés** (points placés dans ses arbres
     / plafond par personnage), **À dépenser** (en vert), puis une colonne par arbre (**Métiers**,
     **Aventure**, **Progression**, au nom donné par le jeu) avec les points dépensés dans cet arbre ;
+  - toujours en colonnes, quelques quêtes propres à Forever : **Livres** (livres de bibliothèque
+    rendus / livres de votre faction, « +n » en jaune pour ceux trouvés pas encore rendus), **Sac**
+    (étapes de la chaîne cachée du sac de couchage douillet, ou coche s'il est obtenu), **Donjons**
+    et **Raids** (accès obtenus : quête rendue, ou clé / amulette possédée) ;
+  - une ligne de groupes au-dessus des en-têtes réunit ces colonnes : **Héritage**, **Découverte**
+    (livres, sac), **Accès** (donjons, raids) ;
   - infobulle d'un personnage : courrier, puis les points gagnés (ceux de son compte), dépensés, et
-    sous chaque arbre les bonus choisis avec leur rang (« Nom 2/3 »).
+    sous chaque arbre les bonus choisis avec leur rang (« Nom 2/3 ») ; puis la découverte : livres
+    (et prochaine récompense de la bibliothèque), étape du sac de couchage, et chaque accès de
+    donjon et de raid (fait, en cours ou pas commencé).
 
-  Le panneau Héritage du jeu n'a pas besoin d'être ouvert.
+  Le panneau Héritage du jeu n'a pas besoin d'être ouvert. Les identifiants des quêtes et des
+  objets ont été relevés dans le panneau « Découverte » de NaowhForever, qui donne aussi le chemin
+  de chaque étape (Suivi n'en a pas besoin pour fonctionner).
 
 ---
 
@@ -333,6 +343,7 @@ other language).*
 
 ## Version
 
+`2.23.0` : allemand : guillemets » « à la place de „ “ ; WoW Forever : nouvelles colonnes **Livres** (bibliothèque), **Sac** (sac de couchage douillet), **Donjons** et **Raids** (accès), avec le détail dans l'infobulle du personnage ; une ligne au-dessus des en-têtes groupe les colonnes (Héritage, Découverte, Accès). Rien ne change sur Retail.
 `2.22.0` : WoW Forever : les points d'Héritage et les défis, communs au compte, passent en haut à droite de la liste (même survol qu'avant, plus la liste des défis déjà faits) ; à la place de leurs colonnes, une colonne par arbre d'Héritage (Métiers, Aventure, Progression) avec les points qu'y a dépensés chaque personnage. Rien ne change sur Retail.
 `2.21.1` : campagne « Avancée vers la galerie Primaire » (patch 12.1.7) ajoutée à la liste ; les Chroniques de Jaina, Tyr, des Titans et d'Alexstrasza sont écartées comme les autres Chroniques.
 `2.21.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.

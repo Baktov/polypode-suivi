@@ -91,7 +91,7 @@ local RESOURCES = {
 	{ "c", 1602 }, { "c", 1792 }, { "c", 2123 }, { "c", 2797 },
 }
 
-local SECTIONS = { "V", "C", "R", "F", "P", "A", "M", "W", "S", "Q", "H", "G" }
+local SECTIONS = { "V", "C", "R", "F", "P", "A", "M", "W", "S", "Q", "H", "G", "K" }
 
 -- Options par personnage (PolypodeSuiviDB, Options → AddOns → Polypode → Suivi).
 local DEFAULTS = {
@@ -1139,7 +1139,11 @@ end
 
 local READERS = { V = ReadVault, C = ReadCrests, R = ReadResources, F = ReadFactions, P = ReadRunes,
 	A = ReadActivities, M = ReadMail, W = ReadWeekly, S = ReadCampaigns, Q = ReadQuestCompletion,
-	H = ReadLegacy, G = ReadGrid }
+	H = ReadLegacy, G = ReadGrid,
+	-- K : découverte de WoW Forever (Decouverte.lua, 2.23.0) ; vide ailleurs.
+	K = function()
+		return ns.ReadDiscovery and ns.ReadDiscovery() or {}
+	end }
 
 local function ReadOwn()
 	local sections = {}
@@ -2147,8 +2151,9 @@ local function MemberColumns()
 		-- Points gagnés et défis, communs au compte : encart en haut à droite de la liste
 		-- (UpdateLegacyBadges), plus en colonnes (2.22.0). Ici, par personnage : dépensés, à
 		-- dépenser, puis les points dépensés dans chaque arbre.
+		local LEGACY = L["Héritage"]
 		local columns = {
-			{ L["Dépensés"], function(sections)
+			{ L["Dépensés"], group = LEGACY, function(sections)
 				local legacy = sections.H
 				local spent = LegacySpent(legacy)
 				if not spent then
@@ -2159,7 +2164,7 @@ local function MemberColumns()
 				return LegacySpent(sections.H)
 			end, tip = { L["Points dépensés"], L["Points d'Héritage dépensés par ce personnage dans ses "
 				.. "arbres / plafond par personnage. Détail par arbre : infobulle du personnage."] } },
-			{ L["À dépenser"], function(sections)
+			{ L["À dépenser"], group = LEGACY, function(sections)
 				local unspent = tonumber(sections.H and sections.H.u)
 				return (unspent and unspent > 0) and ("|cff40ff40" .. unspent .. "|r") or ""
 			end, id = "legacyUnspent", sort = function(sections)
@@ -2170,7 +2175,7 @@ local function MemberColumns()
 		-- Une colonne par arbre d'Héritage, au nom donné par le jeu (Métiers, Aventure, Progression).
 		for _, tree in ipairs(LegacyTrees() or {}) do
 			local field = "s" .. tostring(tree.id)
-			columns[#columns + 1] = { tree.name, function(sections)
+			columns[#columns + 1] = { tree.name, group = LEGACY, function(sections)
 				local spent = tonumber(sections.H and sections.H[field])
 				if not spent then
 					return ""
@@ -2180,6 +2185,28 @@ local function MemberColumns()
 				return tonumber(sections.H and sections.H[field])
 			end, tip = { tree.name, L["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, "
 				.. "avec leur rang : infobulle du personnage."] } }
+		end
+		-- Découverte et accès (Decouverte.lua, 2.23.0) : livres de bibliothèque, sac de couchage,
+		-- clés et accès des donjons et des raids. Détail : infobulle du personnage.
+		local cells = ns.DiscoveryCells
+		if cells then
+			local function Column(title, group, kind, id, tipTitle, tipText)
+				columns[#columns + 1] = { title, group = group, function(sections)
+					return (cells[kind](sections.K))
+				end, id = id, sort = function(sections)
+					return select(2, cells[kind](sections.K))
+				end, tip = { tipTitle, tipText } }
+			end
+			local DISCOVERY, ACCESS = L["Découverte"], L["Accès"]
+			Column(L["Livres"], DISCOVERY, "books", "books", L["Livres de bibliothèque"],
+				L["Livres rendus / livres de votre faction ; en jaune, ceux trouvés mais pas encore rendus. "
+					.. "Paliers de récompense : infobulle du personnage."])
+			Column(L["Sac"], DISCOVERY, "bag", "sleepingBag", L["Sac de couchage douillet"],
+				L["Étapes faites de la chaîne cachée, ou coche si le sac est obtenu."])
+			Column(L["Donjons"], ACCESS, "dungeons", "dungeonAccess", L["Accès aux donjons"],
+				L["Clés et accès des donjons obtenus (quête rendue ou clé possédée). Liste : infobulle du personnage."])
+			Column(L["Raids"], ACCESS, "raids", "raidAccess", L["Accès aux raids"],
+				L["Accès des raids obtenus (quête rendue ou amulette possédée). Liste : infobulle du personnage."])
 		end
 		return columns
 	end
@@ -2341,6 +2368,9 @@ end
 
 -- Nom d'un personnage (enveloppe à gauche : courrier non lu, ou courrier qui expire bientôt).
 local function FormatMember(item)
+	if item.groupHeader then
+		return "" -- ligne des groupes de colonnes : libellés placés par LayoutCells
+	end
 	if item.columnHeader then
 		return "|cffffd200" .. L["Personnage"] .. "|r" .. SortMark("name")
 	end
@@ -2395,6 +2425,22 @@ local function BuildMemberTable(items)
 		memberColumns[i] = width
 	end
 	table.insert(items, 1, header)
+	-- Groupes de colonnes (WoW Forever : Héritage, Découverte, Accès) : une ligne au-dessus des
+	-- en-têtes, chaque libellé au-dessus de ses colonnes consécutives (LayoutCells).
+	local spans = {}
+	for i, column in ipairs(columns) do
+		local last = spans[#spans]
+		if column.group then
+			if last and last.label == column.group and last.last == i - 1 then
+				last.last = i
+			else
+				spans[#spans + 1] = { first = i, last = i, label = column.group }
+			end
+		end
+	end
+	if #spans > 0 then
+		table.insert(items, 1, { groupHeader = true, groupSpans = spans })
+	end
 	return items
 end
 
@@ -2441,6 +2487,14 @@ local function LayoutCells(row, data)
 	local cells = data.cells or {}
 	local offset = -4
 	local firstCell
+	local positions = {} -- [colonne] = { right, width } (décalages depuis le bord droit)
+	for i = #memberColumns, 1, -1 do
+		if memberColumns[i] > 0 then
+			positions[i] = { right = offset, width = memberColumns[i] }
+			offset = offset - memberColumns[i] - COLUMN_GAP
+		end
+	end
+	offset = -4
 	for i = #memberColumns, 1, -1 do
 		local cell = row.cells[i]
 		if not cell then
@@ -2476,6 +2530,47 @@ local function LayoutCells(row, data)
 	end
 	for i = #memberColumns + 1, #row.cells do
 		row.cells[i]:Hide()
+	end
+	-- Ligne des groupes : libellé centré au-dessus des colonnes affichées du groupe, souligné.
+	row.groupLabels = row.groupLabels or {}
+	local shown = 0
+	for _, span in ipairs(data.groupSpans or {}) do
+		local left, right
+		for i = span.first, span.last do
+			local pos = positions[i]
+			if pos then
+				right = right or pos.right
+				left = pos.right - pos.width
+			end
+		end
+		if left then
+			shown = shown + 1
+			local label = row.groupLabels[shown]
+			if not label then
+				label = row:CreateFontString(nil, "OVERLAY", Font("GameFontNormalSmall"))
+				label:SetJustifyH("CENTER")
+				label:SetWordWrap(false)
+				label.line = row:CreateTexture(nil, "ARTWORK")
+				label.line:SetColorTexture(1, 0.82, 0, 0.35)
+				label.line:SetHeight(1)
+				row.groupLabels[shown] = label
+			end
+			-- Les colonnes sont ancrées à droite : ici, right et left sont deux décalages depuis le
+			-- bord droit (left plus négatif).
+			label:ClearAllPoints()
+			label:SetPoint("RIGHT", row, "RIGHT", right, 1)
+			label:SetPoint("LEFT", row, "RIGHT", left, 1)
+			label:SetText(span.label)
+			label:Show()
+			label.line:ClearAllPoints()
+			label.line:SetPoint("BOTTOMLEFT", row, "BOTTOMRIGHT", left, 1)
+			label.line:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", right, 1)
+			label.line:Show()
+		end
+	end
+	for i = shown + 1, #row.groupLabels do
+		row.groupLabels[i]:Hide()
+		row.groupLabels[i].line:Hide()
 	end
 	return firstCell
 end
@@ -2606,6 +2701,10 @@ local function MemberTooltip(item)
 			if legacy.d then
 				lines[#lines + 1] = "  " .. L["Défis : %s / %s"]:format(legacy.d, legacy.t)
 			end
+		end
+		-- Livres, sac de couchage, accès (Decouverte.lua).
+		for _, line in ipairs(ns.DiscoveryTooltipLines and ns.DiscoveryTooltipLines(sections.K) or {}) do
+			lines[#lines + 1] = line
 		end
 		return lines
 	end
@@ -3240,7 +3339,7 @@ local function Build()
 			end
 		end,
 		tooltip = function(data)
-			if data.columnHeader or data.campaignColumns or data.questColumns then
+			if data.groupHeader or data.columnHeader or data.campaignColumns or data.questColumns then
 				return nil -- pas d'infobulle sur une ligne d'en-tête
 			elseif data.quest then
 				return QuestTooltip(data)

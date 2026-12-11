@@ -7,10 +7,10 @@
 ## Title-esMX: Polypode Seguimiento
 ## Title-itIT: Polypode Monitoraggio
 ## Title-ptBR: Polypode Acompanhamento
-## Notes: Team tracker for Polypode: Great Vault, crests, resources, renown, runes and campaigns of each member; Legacy on WoW Forever.
-## Notes-frFR: Suivi de l'équipe pour Polypode : grande chambre forte, écus, ressources, renommées, runes et campagnes de chaque membre ; Héritage sur WoW Forever.
+## Notes: Team tracker for Polypode: Great Vault, crests, resources, renown, runes and campaigns of each member; Legacy, library books, sleeping bag and dungeon / raid access on WoW Forever.
+## Notes-frFR: Suivi de l'équipe pour Polypode : grande chambre forte, écus, ressources, renommées, runes et campagnes de chaque membre ; Héritage, livres de bibliothèque, sac de couchage et accès aux donjons et raids sur WoW Forever.
 ## Author: Baktov
-## Version: 2.22.0
+## Version: 2.23.0
 ## X-License: GPL-3.0
 ## Dependencies: Polypode
 ## OptionalDeps: Polypode_Data
@@ -26,6 +26,7 @@ Locales/itIT.lua
 Locales/ptBR.lua
 Activities.lua
 Legacy.lua
+Decouverte.lua
 Suivi.lua
 Camp.lua
 Grid.lua
