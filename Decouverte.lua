@@ -5,16 +5,17 @@ local L = ns.L
 
 -- DÉCOUVERTE (WoW Forever, section K, 2.23.0) : avancement de chaque personnage dans quelques
 -- quêtes propres à Forever, relevé sur place et synchronisé comme les autres sections.
+--   f = faction (A / H), pour relire les étapes des autres personnages ;
 --   b = un caractère par livre de BOOKS : 1 rendu, 2 dans les sacs ou la banque (à rendre), 0 à
 --       trouver, « - » pas pour cette faction ;
 --   g = paliers de la bibliothèque déjà rendus (LIBRARY_GOALS) ;
 --   s = étapes faites de la chaîne du sac de couchage (SLEEPING_BAG), o = 1 si le sac est obtenu ;
---   d / r = un caractère par accès de DUNGEONS / RAIDS : 1 fait (quête rendue ou clé possédée),
---       2 en cours (quête dans le journal), 0 pas commencé.
+--   a = un caractère par accès de ACCESS : 1 obtenu (dernière quête rendue ou objet possédé),
+--       2 commencé (une étape faite ou dans le journal), 0 pas commencé ;
+--   a<n> = un caractère par étape de l'accès n : 1 rendue, 2 dans le journal, 0 à faire.
 -- Seuls des identifiants du jeu (quêtes, objets, instances) sont repris ; ils ont été relevés dans
--- le panneau « Découverte » de NaowhForever, qui donne aussi le chemin de chaque étape.
--- ns.ReadDiscovery() (lecteur de la section K), ns.DiscoveryCells (cellules des colonnes),
--- ns.DiscoveryTooltipLines(K) (infobulle d'un personnage). Rien sur Retail.
+-- les données de NaowhForever (panneau « Découverte », chaînes de quêtes), qui donne aussi le
+-- chemin de chaque étape. Rien sur Retail.
 
 if (tonumber((select(4, GetBuildInfo()))) or 0) >= 100000 then return end
 
@@ -47,18 +48,24 @@ local SLEEPING_BAG = {
 	},
 }
 
--- Accès : { instance (nom par GetRealZoneText), objet donné (clé, amulette...) ou nil, quête qui
--- le donne (nombre, ou par faction), nom de repli }.
-local DUNGEONS = {
-	{ instance = 349, item = 17191, quest = 7046, name = "Maraudon" },
-	{ instance = 230, item = 11000, quest = 3802, name = "Blackrock Depths" },
-	{ instance = 289, item = 13704, quest = { A = 5505, H = 5511 }, name = "Scholomance" },
-	{ instance = 229, item = 12344, quest = 4743, name = "Upper Blackrock Spire" },
+-- Accès aux donjons puis aux raids : instance (nom par GetRealZoneText), objet donné (clé,
+-- amulette...) ou nil, nom de repli, et quêtes de la chaîne dans l'ordre, par faction (la dernière
+-- donne l'accès).
+local ACCESS = {
+	{ instance = 349, item = 17191, name = "Maraudon", steps = { A = { 7044, 7046 } } },
+	{ instance = 230, item = 11000, name = "Blackrock Depths", steps = { A = { 3801, 3802 } } },
+	{ instance = 289, item = 13704, name = "Scholomance", steps = {
+		A = { 5092, 5097, 5533, 5537, 5538, 5801, 5803, 5505 },
+		H = { 5096, 5098, 838, 964, 5514, 5802, 5804, 5511 } } },
+	{ instance = 229, item = 12344, name = "Upper Blackrock Spire", steps = { A = { 4742, 4743 } } },
+	{ raid = true, instance = 409, name = "Molten Core", steps = { A = { 7848 } } },
+	{ raid = true, instance = 249, item = 16309, name = "Onyxia's Lair", steps = {
+		A = { 4182, 4183, 4184, 4185, 4186, 4223, 4224, 4241, 4242, 4264, 4282, 4322, 6402, 6403, 6501, 6502 },
+		H = { 4903, 4941, 4974, 6566, 6567, 6568, 6569, 6570, 6582, 6583, 6584, 6585, 6601, 6602 } } },
 }
-local RAIDS = {
-	{ instance = 409, quest = 7848, name = "Molten Core" },
-	{ instance = 249, item = 16309, quest = { A = 6502, H = 6602 }, name = "Onyxia's Lair" },
-}
+for _, entry in ipairs(ACCESS) do
+	entry.steps.H = entry.steps.H or entry.steps.A -- même chaîne pour les deux factions
+end
 
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t"
 local GREEN, YELLOW, GREY = "|cff40ff40", "|cffffd200", "|cff999999"
@@ -79,20 +86,13 @@ local function Owned(item)
 	return item and item > 0 and C_Item and C_Item.GetItemCount and C_Item.GetItemCount(item, true) > 0 or false
 end
 
-local function AccessState(entry, side)
-	local quest = type(entry.quest) == "table" and entry.quest[side] or entry.quest
-	if QuestDone(quest) or Owned(entry.item) then
-		return "1"
-	end
-	return OnQuest(quest) and "2" or "0"
-end
-
 function ns.ReadDiscovery()
 	local data = {}
 	if not (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) then
 		return data
 	end
 	local side = Side()
+	data.f = side
 	local books = {}
 	for i, book in ipairs(BOOKS) do
 		local quest, item, bookSide = book[1], book[2], book[3]
@@ -129,14 +129,26 @@ function ns.ReadDiscovery()
 	end
 	data.s = done
 	data.o = (Owned(SLEEPING_BAG.item) or done >= #steps) and 1 or 0
-	local dungeons, raids = {}, {}
-	for i, entry in ipairs(DUNGEONS) do
-		dungeons[i] = AccessState(entry, side)
+	local access = {}
+	for n, entry in ipairs(ACCESS) do
+		local chain = entry.steps[side]
+		local states, started = {}, false
+		local obtained = QuestDone(chain[#chain]) or Owned(entry.item)
+		for i, quest in ipairs(chain) do
+			if obtained or QuestDone(quest) then
+				states[i] = "1"
+				started = true
+			elseif OnQuest(quest) then
+				states[i] = "2"
+				started = true
+			else
+				states[i] = "0"
+			end
+		end
+		data["a" .. n] = table.concat(states)
+		access[n] = obtained and "1" or started and "2" or "0"
 	end
-	for i, entry in ipairs(RAIDS) do
-		raids[i] = AccessState(entry, side)
-	end
-	data.d, data.r = table.concat(dungeons), table.concat(raids)
+	data.a = table.concat(access)
 	return data
 end
 
@@ -163,7 +175,7 @@ local function Ratio(done, total)
 	return (done == total and GREEN or "") .. done .. "/" .. total .. (done == total and "|r" or "")
 end
 
--- Cellules et valeurs de tri des quatre colonnes (K = section du personnage, ou nil).
+-- Cellules et valeurs de tri des trois colonnes (K = section du personnage, ou nil).
 ns.DiscoveryCells = {
 	books = function(K)
 		if not (K and K.b) then
@@ -182,19 +194,12 @@ ns.DiscoveryCells = {
 		local done = tonumber(K.s) or 0
 		return (done > 0 and "" or GREY) .. done .. "/" .. #SLEEPING_BAG.steps.A .. (done > 0 and "" or "|r"), done
 	end,
-	dungeons = function(K)
-		if not (K and K.d) then
+	access = function(K)
+		if not (K and K.a) then
 			return "", nil
 		end
-		local done, _, total = Count(K.d)
-		return Ratio(done, total), done
-	end,
-	raids = function(K)
-		if not (K and K.r) then
-			return "", nil
-		end
-		local done, _, total = Count(K.r)
-		return Ratio(done, total), done
+		local done, pending, total = Count(K.a)
+		return Ratio(done, total) .. (pending > 0 and (" " .. YELLOW .. "+" .. pending .. "|r") or ""), done
 	end,
 }
 
@@ -209,44 +214,94 @@ local function AccessName(entry)
 	return item and (name .. " " .. GREY .. "(" .. item .. ")|r") or name
 end
 
-local function AccessLines(lines, title, entries, states)
-	lines[#lines + 1] = "  " .. title
-	for i, entry in ipairs(entries) do
-		local state = states:sub(i, i)
-		local mark = state == "1" and CHECK or state == "2" and (YELLOW .. L["en cours"] .. "|r") or (GREY .. "-|r")
-		lines[#lines + 1] = "    " .. AccessName(entry) .. "  " .. mark
-	end
+local function QuestName(id)
+	return (ns.QuestTitle and ns.QuestTitle(id)) or L["Quête n° %s"]:format(id)
 end
 
--- Lignes de l'infobulle d'un personnage (sous l'Héritage).
-function ns.DiscoveryTooltipLines(K)
-	local lines = {}
-	if not (K and K.b) then
+local function Chain(K, n)
+	return ACCESS[n].steps[K and K.f == "H" and "H" or "A"]
+end
+
+-- Infobulles des colonnes, pour un personnage : première ligne = titre.
+ns.DiscoveryTips = {
+	books = function(K)
+		local lines = { L["Livres de bibliothèque"] }
+		if not (K and K.b) then
+			return lines
+		end
+		local done, pending, total = Count(K.b)
+		lines[#lines + 1] = L["Rendus : %d / %d"]:format(done, total)
+		if pending > 0 then
+			lines[#lines + 1] = YELLOW .. L["%d trouvé(s), à rendre au bibliothécaire"]:format(pending) .. "|r"
+		end
+		local goals = tonumber(K.g) or 0
+		local nextGoal = LIBRARY_GOALS[goals + 1]
+		lines[#lines + 1] = GREY .. (nextGoal and L["Prochaine récompense de la bibliothèque : %d livres"]:format(nextGoal[2])
+			or L["Toutes les récompenses de la bibliothèque sont obtenues."]) .. "|r"
 		return lines
+	end,
+	bag = function(K)
+		local lines = { L["Sac de couchage douillet"] }
+		if not (K and K.s) then
+			return lines
+		end
+		if tonumber(K.o) == 1 then
+			lines[#lines + 1] = GREEN .. L["Obtenu"] .. "|r"
+		else
+			lines[#lines + 1] = L["Étape %d / %d de la chaîne cachée (niveau %d)"]:format(tonumber(K.s) or 0,
+				#SLEEPING_BAG.steps.A, SLEEPING_BAG.level)
+		end
+		return lines
+	end,
+	access = function(K)
+		local lines = { L["Accès aux donjons et raids"] }
+		if not (K and K.a) then
+			return lines
+		end
+		local states = tostring(K.a)
+		for n, entry in ipairs(ACCESS) do
+			local state = states:sub(n, n)
+			local done = Count(K["a" .. n])
+			local mark = state == "1" and CHECK or (done .. "/" .. #Chain(K, n))
+			lines[#lines + 1] = (entry.raid and L["Raid : %s"] or L["Donjon : %s"]):format(AccessName(entry)) .. "  " .. mark
+		end
+		return lines
+	end,
+}
+
+-- Lignes dépliées sous un personnage : une par accès. ns.DiscoveryAccessCount = nombre d'accès.
+ns.DiscoveryAccessCount = #ACCESS
+
+-- Texte de la ligne d'un accès : nom, étapes faites, puis la prochaine étape.
+function ns.DiscoveryAccessRow(K, n)
+	local entry = ACCESS[n]
+	local chain = Chain(K, n)
+	local states = tostring(K and K["a" .. n] or "")
+	local done = Count(states)
+	local text = (entry.raid and L["Raid : %s"] or L["Donjon : %s"]):format(AccessName(entry))
+	if states:sub(#chain, #chain) == "1" or tostring(K and K.a or ""):sub(n, n) == "1" then
+		return text .. "  " .. CHECK
 	end
-	lines[#lines + 1] = " "
-	lines[#lines + 1] = YELLOW .. L["Découverte"] .. "|r"
-	local done, pending, total = Count(K.b)
-	lines[#lines + 1] = "  " .. L["Livres de bibliothèque : %d/%d"]:format(done, total)
-		.. (pending > 0 and (" " .. YELLOW .. L["(%d à rendre)"]:format(pending) .. "|r") or "")
-	local goals = tonumber(K.g) or 0
-	local nextGoal = LIBRARY_GOALS[goals + 1]
-	if nextGoal then
-		lines[#lines + 1] = "    " .. GREY .. L["Prochaine récompense de la bibliothèque : %d livres"]:format(nextGoal[2]) .. "|r"
-	else
-		lines[#lines + 1] = "    " .. GREY .. L["Toutes les récompenses de la bibliothèque sont obtenues."] .. "|r"
+	local nextStep
+	for i, quest in ipairs(chain) do
+		if states:sub(i, i) ~= "1" then
+			nextStep = (states:sub(i, i) == "2" and YELLOW or GREY) .. QuestName(quest) .. "|r"
+			break
+		end
 	end
-	if tonumber(K.o) == 1 then
-		lines[#lines + 1] = "  " .. L["Sac de couchage douillet : obtenu"] .. " " .. CHECK
-	else
-		lines[#lines + 1] = "  " .. L["Sac de couchage douillet : étape %d/%d (niveau %d)"]:format(tonumber(K.s) or 0,
-			#SLEEPING_BAG.steps.A, SLEEPING_BAG.level)
+	return text .. "  " .. done .. "/" .. #chain .. (nextStep and ("  " .. nextStep) or "")
+end
+
+-- Infobulle de la ligne d'un accès : toutes les étapes, faites, en cours ou à faire.
+function ns.DiscoveryAccessTooltip(K, n)
+	local entry = ACCESS[n]
+	local lines = { (entry.raid and L["Raid : %s"] or L["Donjon : %s"]):format(AccessName(entry)) }
+	local states = tostring(K and K["a" .. n] or "")
+	for i, quest in ipairs(Chain(K, n)) do
+		local state = states:sub(i, i)
+		local mark = state == "1" and CHECK or state == "2" and (YELLOW .. L["en cours"] .. "|r") or (GREY .. L["à faire"] .. "|r")
+		lines[#lines + 1] = i .. ". " .. QuestName(quest) .. "  " .. mark
 	end
-	if K.d then
-		AccessLines(lines, L["Accès aux donjons :"], DUNGEONS, tostring(K.d))
-	end
-	if K.r then
-		AccessLines(lines, L["Accès aux raids :"], RAIDS, tostring(K.r))
-	end
+	lines[#lines + 1] = GREY .. L["Chemin de chaque étape : panneau Découverte de NaowhForever."] .. "|r"
 	return lines
 end

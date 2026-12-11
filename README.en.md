@@ -238,30 +238,29 @@ With Polypode 2.29 and later, the Tracker and Grid windows follow Polypode's **W
   started shows in "Other campaigns".
 - On **WoW Forever**, everything specific to Retail is hidden: **Activities** and **Campaigns**
   buttons (**Quests** takes their place), Retail columns of the summary, season in the header,
-  campaign and renown options. The summary follows instead the **Legacy**:
-  - at the top right of the list, what the current character's **account** shares: **Legacy**
-    (points earned / maximum) and **Challenges** (done / total). Hovering "Legacy": the reward
-    track (next reward, points missing, and the two after it); hovering "Challenges": the 10
-    challenges not done yet that award the most points, with their category, and the total still
-    to earn, then the **challenges already done** (the 15 most recent, with their category and
-    points);
-  - in columns, what belongs to each character: **Spent** (points placed in their trees / cap per
-    character), **To spend** (in green), then one column per tree (**Professions**, **Adventure**,
-    **Progression**, named by the game) with the points spent in that tree;
-  - still in columns, a few quests specific to Forever: **Books** (library books handed in / books
-    of your faction, "+n" in yellow for those found but not handed in yet), **Bag** (steps of the
-    Cozy Sleeping Bag's hidden chain, or a check mark once obtained), **Dungeons** and **Raids**
-    (access obtained: quest turned in, or key / amulet owned);
-  - a group row above the headers gathers these columns: **Legacy**, **Discovery** (books, bag),
-    **Access** (dungeons, raids);
-  - a character's tooltip: mail, then the points earned (their account's), spent, and under each
-    tree the chosen bonuses with their rank ("Name 2/3"); then discovery: books (and the next
-    library reward), sleeping bag step, and each dungeon and raid access (done, in progress or not
-    started).
+  campaign and renown options. The summary follows instead the **Legacy** and a few quests specific
+  to Forever, in two column groups separated by vertical lines:
+  - **Legacy**: above the group, centred, the points earned and the challenges of the current
+    character's **account** ("Legacy 12/65 · Challenges 3/111"); hover: the reward track, the 10
+    challenges not done yet that award the most points and the **challenges already done** (the 15
+    most recent). Columns per character: **Spent** (points placed in their trees / cap), **To
+    spend** (in green), then one column per tree (**Professions**, **Adventure**, **Progression**,
+    named by the game);
+  - **Discovery**: **Books** (library books handed in / books of your faction, "+n" in yellow for
+    those found but not handed in yet), **Bag** (steps of the Cozy Sleeping Bag's hidden chain, or a
+    check mark once obtained), **Access** (dungeon and raid access obtained out of 6: Maraudon,
+    Blackrock Depths, Scholomance, Upper Blackrock Spire, Molten Core, Onyxia's Lair; "+n" in yellow
+    for those started);
+  - **hovering a cell**: the details of its column for this character (Legacy: points, bonuses
+    chosen in each tree; books and next library reward; sleeping bag step; each access with its
+    steps done); hovering the name: mail;
+  - **clicking a character**: one row per dungeon and raid unfolds below it, with the steps done and
+    the next step (in yellow if it is in the quest log); hovering one of these rows: every step,
+    done, in progress or to do. Click again: folded (kept per character).
 
   The game's Legacy panel does not need to be opened. The quest and item IDs were taken from
-  NaowhForever's "Discovery" panel, which also shows the way to each step (Tracker does not need it
-  to work).
+  NaowhForever's data ("Discovery" panel), which also shows the way to each step (Tracker does not
+  need it to work).
 
 ---
 

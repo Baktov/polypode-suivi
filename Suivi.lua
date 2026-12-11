@@ -1412,6 +1412,7 @@ local function QuestTitle(questID)
 	end
 	return title
 end
+ns.QuestTitle = QuestTitle -- étapes des accès (Decouverte.lua)
 
 local function EntryTitle(entry)
 	return entry.label or (entry.q and QuestTitle(entry.q)) or entry.name
@@ -2146,12 +2147,47 @@ local measure -- texte caché servant à mesurer les cellules
 -- Colonnes : { en-tête, cellule(sections), id = identifiant stable (tri mémorisé), sort =
 -- valeur(sections) pour le tri (nil = sans valeur), tip = { titre, texte } (infobulle de
 -- l'en-tête) } ; une colonne d'écu par écu de la saison.
+-- Détail de l'Héritage d'un personnage (WoW Forever) : titre, points gagnés (son compte),
+-- dépensés et bonus choisis par arbre, à dépenser, défis. Infobulle des colonnes de l'Héritage.
+function ns.LegacyLines(legacy)
+	local lines = { L["Héritage"] }
+	if not (legacy and legacy.e) then
+		return lines
+	end
+	lines[#lines + 1] = L["Points gagnés : %s"]:format(legacy.e .. (legacy.m and (" / " .. legacy.m) or ""))
+	local spent = LegacySpent(legacy)
+	if spent then
+		lines[#lines + 1] = L["Points dépensés : %s"]:format(spent .. (legacy.x and (" / " .. legacy.x) or ""))
+		for _, tree in ipairs(LegacyTrees() or {}) do
+			local inTree = tonumber(legacy["s" .. tostring(tree.id)])
+			if inTree then
+				lines[#lines + 1] = "  " .. L["%s : %s"]:format(tree.name, inTree)
+				for _, node in ipairs(ns.LegacyNodeLines and ns.LegacyNodeLines(legacy, tree.id) or {}) do
+					lines[#lines + 1] = "    |cffb0b0b0" .. node .. "|r"
+				end
+			end
+		end
+	end
+	local unspent = tonumber(legacy.u)
+	if unspent and unspent > 0 then
+		lines[#lines + 1] = "|cff40ff40" .. L["%d point(s) à dépenser"]:format(unspent) .. "|r"
+	end
+	if legacy.d then
+		lines[#lines + 1] = L["Défis : %s / %s"]:format(legacy.d, legacy.t)
+	end
+	return lines
+end
+
 local function MemberColumns()
 	if not IS_RETAIL then -- WoW Forever : colonnes de l'Héritage (section H)
-		-- Points gagnés et défis, communs au compte : encart en haut à droite de la liste
-		-- (UpdateLegacyBadges), plus en colonnes (2.22.0). Ici, par personnage : dépensés, à
-		-- dépenser, puis les points dépensés dans chaque arbre.
-		local LEGACY = L["Héritage"]
+		-- Groupe « legacy » : par personnage, dépensés, à dépenser, puis les points dépensés dans
+		-- chaque arbre ; au-dessus, centrés, les points gagnés et les défis du compte (ligne des
+		-- groupes, BuildMemberTable). Survol d'une case : détail de l'Héritage du personnage
+		-- (cellTip) ; clic sur un personnage : ses accès dépliés (2.23.0).
+		local LEGACY = "legacy"
+		local function LegacyTip(sections)
+			return ns.LegacyLines(sections.H)
+		end
 		local columns = {
 			{ L["Dépensés"], group = LEGACY, function(sections)
 				local legacy = sections.H
@@ -2160,14 +2196,14 @@ local function MemberColumns()
 					return ""
 				end
 				return spent .. (legacy.x and ("/" .. legacy.x) or "")
-			end, id = "legacySpent", sort = function(sections)
+			end, id = "legacySpent", cellTip = LegacyTip, sort = function(sections)
 				return LegacySpent(sections.H)
 			end, tip = { L["Points dépensés"], L["Points d'Héritage dépensés par ce personnage dans ses "
 				.. "arbres / plafond par personnage. Détail par arbre : infobulle du personnage."] } },
 			{ L["À dépenser"], group = LEGACY, function(sections)
 				local unspent = tonumber(sections.H and sections.H.u)
 				return (unspent and unspent > 0) and ("|cff40ff40" .. unspent .. "|r") or ""
-			end, id = "legacyUnspent", sort = function(sections)
+			end, id = "legacyUnspent", cellTip = LegacyTip, sort = function(sections)
 				return tonumber(sections.H and sections.H.u)
 			end, tip = { L["Points à dépenser"], L["Points d'Héritage que ce personnage peut encore "
 				.. "placer dans ses arbres."] } },
@@ -2181,32 +2217,32 @@ local function MemberColumns()
 					return ""
 				end
 				return spent > 0 and tostring(spent) or "|cff9999990|r"
-			end, id = "legacyTree" .. tostring(tree.id), sort = function(sections)
+			end, id = "legacyTree" .. tostring(tree.id), cellTip = LegacyTip, sort = function(sections)
 				return tonumber(sections.H and sections.H[field])
 			end, tip = { tree.name, L["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, "
 				.. "avec leur rang : infobulle du personnage."] } }
 		end
 		-- Découverte et accès (Decouverte.lua, 2.23.0) : livres de bibliothèque, sac de couchage,
 		-- clés et accès des donjons et des raids. Détail : infobulle du personnage.
-		local cells = ns.DiscoveryCells
-		if cells then
-			local function Column(title, group, kind, id, tipTitle, tipText)
-				columns[#columns + 1] = { title, group = group, function(sections)
+		local cells, tips = ns.DiscoveryCells, ns.DiscoveryTips
+		if cells and tips then
+			local function Column(title, kind, id, tipTitle, tipText)
+				columns[#columns + 1] = { title, group = "discovery", function(sections)
 					return (cells[kind](sections.K))
-				end, id = id, sort = function(sections)
+				end, id = id, cellTip = function(sections)
+					return tips[kind](sections.K)
+				end, sort = function(sections)
 					return select(2, cells[kind](sections.K))
 				end, tip = { tipTitle, tipText } }
 			end
-			local DISCOVERY, ACCESS = L["Découverte"], L["Accès"]
-			Column(L["Livres"], DISCOVERY, "books", "books", L["Livres de bibliothèque"],
+			Column(L["Livres"], "books", "books", L["Livres de bibliothèque"],
 				L["Livres rendus / livres de votre faction ; en jaune, ceux trouvés mais pas encore rendus. "
-					.. "Paliers de récompense : infobulle du personnage."])
-			Column(L["Sac"], DISCOVERY, "bag", "sleepingBag", L["Sac de couchage douillet"],
+					.. "Survol d'une case : détail du personnage."])
+			Column(L["Sac"], "bag", "sleepingBag", L["Sac de couchage douillet"],
 				L["Étapes faites de la chaîne cachée, ou coche si le sac est obtenu."])
-			Column(L["Donjons"], ACCESS, "dungeons", "dungeonAccess", L["Accès aux donjons"],
-				L["Clés et accès des donjons obtenus (quête rendue ou clé possédée). Liste : infobulle du personnage."])
-			Column(L["Raids"], ACCESS, "raids", "raidAccess", L["Accès aux raids"],
-				L["Accès des raids obtenus (quête rendue ou amulette possédée). Liste : infobulle du personnage."])
+			Column(L["Accès"], "access", "access", L["Accès aux donjons et raids"],
+				L["Accès obtenus (quête rendue, ou clé / amulette possédée) ; en jaune, ceux commencés. Clic sur "
+					.. "un personnage : une ligne par donjon et raid, avec son étape."])
 		end
 		return columns
 	end
@@ -2371,6 +2407,10 @@ local function FormatMember(item)
 	if item.groupHeader then
 		return "" -- ligne des groupes de colonnes : libellés placés par LayoutCells
 	end
+	if item.accessRow then
+		local sections = DataFor(item.key)
+		return "      " .. ns.DiscoveryAccessRow(sections and sections.K, item.access)
+	end
 	if item.columnHeader then
 		return "|cffffd200" .. L["Personnage"] .. "|r" .. SortMark("name")
 	end
@@ -2383,7 +2423,18 @@ local function FormatMember(item)
 	if unread or (expires and expires - GetServerTime() < MAIL_WARNING) then
 		text = MAIL_ICON .. " " .. text
 	end
+	if item.expandable then
+		text = "|cff999999" .. (item.expanded and "-" or "+") .. "|r " .. text
+	end
 	return text
+end
+
+-- Déplie ou replie les accès d'un personnage (WoW Forever), gardé par personnage joué.
+function ns.ToggleAccess(key)
+	local settings = SuiviSettings()
+	settings.expandedAccess = settings.expandedAccess or {}
+	settings.expandedAccess[key] = not settings.expandedAccess[key] or nil
+	P.RefreshSuivi()
 end
 
 -- Remplit item.cells de chaque personnage, ajoute la ligne d'en-tête en tête de liste et mesure
@@ -2396,9 +2447,20 @@ local function BuildMemberTable(items)
 	for _, item in ipairs(items) do
 		local sections = DataFor(item.key)
 		item.cells = {}
+		item.cellTips = {}
+		local key = item.key
+		item.onCellClick = not IS_RETAIL and function()
+			ns.ToggleAccess(key)
+		end or nil
 		for i, column in ipairs(columns) do
 			local cell = sections and column[2](sections) or ""
 			item.cells[i] = cell
+			if sections and column.cellTip and cell ~= "" then
+				local tipFn = column.cellTip
+				item.cellTips[i] = function()
+					return tipFn(sections)
+				end
+			end
 			used[i] = used[i] or cell ~= "" or (column.always and sections ~= nil)
 		end
 	end
@@ -2431,11 +2493,55 @@ local function BuildMemberTable(items)
 	for i, column in ipairs(columns) do
 		local last = spans[#spans]
 		if column.group then
-			if last and last.label == column.group and last.last == i - 1 then
+			if last and last.group == column.group and last.last == i - 1 then
 				last.last = i
 			else
-				spans[#spans + 1] = { first = i, last = i, label = column.group }
+				spans[#spans + 1] = { first = i, last = i, group = column.group }
 			end
+		end
+	end
+	for _, span in ipairs(spans) do
+		if span.group == "legacy" then
+			-- Points gagnés et défis du compte du personnage joué (autres comptes : survol des cases).
+			local legacy = (OwnSections() or {}).H or {}
+			local parts = { L["Héritage"] .. (legacy.e and (" |cffffffff" .. legacy.e .. (legacy.m and ("/" .. legacy.m) or "") .. "|r") or "") }
+			if legacy.d then
+				parts[#parts + 1] = L["Défis"] .. " |cffffffff" .. legacy.d .. "/" .. legacy.t .. "|r"
+			end
+			span.label = table.concat(parts, "  ·  ")
+			span.tip = { L["Héritage du compte"], L["Points gagnés par les défis, communs au compte du personnage joué / "
+				.. "maximum, et défis faits / total. Autres comptes : survol des cases de leurs personnages."],
+				function(tooltip)
+					if ns.AddLegacyRewardLines then
+						ns.AddLegacyRewardLines(tooltip)
+					end
+					if ns.AddLegacyChallengeLines then
+						ns.AddLegacyChallengeLines(tooltip)
+					end
+				end }
+		else
+			span.label = L["Découverte"]
+		end
+	end
+	memberColumns.spans = spans -- traits verticaux entre les groupes, sur chaque ligne (LayoutCells)
+	-- Lignes dépliées (WoW Forever) : une par accès sous chaque personnage déplié.
+	if ns.DiscoveryAccessRow and ns.DiscoveryAccessCount then
+		local expanded = SuiviSettings().expandedAccess or {}
+		local index = 2 -- après l'en-tête
+		while index <= #items do
+			local item = items[index]
+			local sections = item.key and DataFor(item.key)
+			if sections and sections.K and sections.K.a then
+				item.expandable = true
+				item.expanded = expanded[item.key] and true or false
+				if item.expanded then
+					for n = 1, ns.DiscoveryAccessCount do
+						index = index + 1
+						table.insert(items, index, { accessRow = true, key = item.key, access = n })
+					end
+				end
+			end
+			index = index + 1
 		end
 	end
 	if #spans > 0 then
@@ -2458,10 +2564,22 @@ local function CellHover(row, i)
 		hover:SetScript("OnClick", function(self)
 			if self.sortID then
 				SetSort(self.sortID)
+			elseif self.onClick then
+				self.onClick()
 			end
 		end)
 		hover:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			if self.tipLines then -- case d'un personnage : lignes calculées au survol
+				local ok, lines = pcall(self.tipLines)
+				lines = ok and lines or {}
+				GameTooltip:AddLine(lines[1] or "")
+				for i = 2, #lines do
+					GameTooltip:AddLine(lines[i], 1, 1, 1, true)
+				end
+				ShowTooltip()
+				return
+			end
 			GameTooltip:AddLine(self.tip[1])
 			GameTooltip:AddLine(self.tip[2], 1, 1, 1, true)
 			if self.tip[3] then -- lignes en plus calculées au survol (Héritage, Legacy.lua)
@@ -2513,9 +2631,12 @@ local function LayoutCells(row, data)
 			offset = offset - width - COLUMN_GAP
 			firstCell = cell
 			local tip = data.tips and data.tips[i]
-			if tip then
+			local cellTip = data.cellTips and data.cellTips[i]
+			if tip or cellTip then
 				local hover = CellHover(row, i)
 				hover.tip = tip
+				hover.tipLines = cellTip
+				hover.onClick = data.onCellClick
 				hover.sortID = data.ids and data.ids[i] or nil
 				hover:ClearAllPoints()
 				hover:SetPoint("TOP", row, "TOP")
@@ -2531,10 +2652,14 @@ local function LayoutCells(row, data)
 	for i = #memberColumns + 1, #row.cells do
 		row.cells[i]:Hide()
 	end
-	-- Ligne des groupes : libellé centré au-dessus des colonnes affichées du groupe, souligné.
+	-- Groupes de colonnes (WoW Forever) : bornes de chaque groupe (décalages depuis le bord droit,
+	-- colonnes masquées ignorées), libellé centré sur la ligne des groupes (survol : tip du groupe)
+	-- et traits verticaux entre les groupes, sur chaque ligne du tableau sauf les lignes dépliées.
 	row.groupLabels = row.groupLabels or {}
-	local shown = 0
-	for _, span in ipairs(data.groupSpans or {}) do
+	row.separators = row.separators or {}
+	local shown, lines = 0, 0
+	local spans = (data.groupHeader or data.cells) and not data.accessRow and memberColumns.spans or {}
+	for _, span in ipairs(spans) do
 		local left, right
 		for i = span.first, span.last do
 			local pos = positions[i]
@@ -2544,33 +2669,66 @@ local function LayoutCells(row, data)
 			end
 		end
 		if left then
-			shown = shown + 1
-			local label = row.groupLabels[shown]
-			if not label then
-				label = row:CreateFontString(nil, "OVERLAY", Font("GameFontNormalSmall"))
-				label:SetJustifyH("CENTER")
-				label:SetWordWrap(false)
-				label.line = row:CreateTexture(nil, "ARTWORK")
-				label.line:SetColorTexture(1, 0.82, 0, 0.35)
-				label.line:SetHeight(1)
-				row.groupLabels[shown] = label
+			if data.groupHeader then
+				shown = shown + 1
+				local label = row.groupLabels[shown]
+				if not label then
+					label = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
+					label:SetJustifyH("CENTER")
+					label:SetWordWrap(false)
+					label.hover = CreateFrame("Button", nil, row)
+					label.hover:SetFrameLevel(row:GetFrameLevel() + 2)
+					label.hover:SetScript("OnEnter", function(self)
+						local groupTip = self.tip
+						if not groupTip then
+							return
+						end
+						GameTooltip:SetOwner(self, "ANCHOR_TOP")
+						GameTooltip:AddLine(groupTip[1])
+						GameTooltip:AddLine(groupTip[2], 1, 1, 1, true)
+						if groupTip[3] then
+							pcall(groupTip[3], GameTooltip)
+						end
+						ShowTooltip()
+					end)
+					label.hover:SetScript("OnLeave", GameTooltip_Hide)
+					row.groupLabels[shown] = label
+				end
+				label:SetTextColor(1, 0.82, 0)
+				label:ClearAllPoints()
+				label:SetPoint("LEFT", row, "RIGHT", left - COLUMN_GAP / 2, 0)
+				label:SetPoint("RIGHT", row, "RIGHT", right + COLUMN_GAP / 2, 0)
+				label:SetText(span.label or "")
+				label:Show()
+				label.hover.tip = span.tip
+				label.hover:ClearAllPoints()
+				label.hover:SetAllPoints(label)
+				label.hover:SetShown(span.tip ~= nil)
 			end
-			-- Les colonnes sont ancrées à droite : ici, right et left sont deux décalages depuis le
-			-- bord droit (left plus négatif).
-			label:ClearAllPoints()
-			label:SetPoint("RIGHT", row, "RIGHT", right, 1)
-			label:SetPoint("LEFT", row, "RIGHT", left, 1)
-			label:SetText(span.label)
-			label:Show()
-			label.line:ClearAllPoints()
-			label.line:SetPoint("BOTTOMLEFT", row, "BOTTOMRIGHT", left, 1)
-			label.line:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", right, 1)
-			label.line:Show()
+			for _, x in ipairs({ left - COLUMN_GAP / 2, right + COLUMN_GAP / 2 }) do
+				if x < -4 then -- pas de trait contre le bord droit
+					lines = lines + 1
+					local line = row.separators[lines]
+					if not line then
+						line = row:CreateTexture(nil, "ARTWORK")
+						line:SetColorTexture(1, 0.82, 0, 0.3)
+						line:SetWidth(1)
+						row.separators[lines] = line
+					end
+					line:ClearAllPoints()
+					line:SetPoint("TOP", row, "TOPRIGHT", x, 1)
+					line:SetPoint("BOTTOM", row, "BOTTOMRIGHT", x, -1)
+					line:Show()
+				end
+			end
 		end
 	end
 	for i = shown + 1, #row.groupLabels do
 		row.groupLabels[i]:Hide()
-		row.groupLabels[i].line:Hide()
+		row.groupLabels[i].hover:Hide()
+	end
+	for i = lines + 1, #row.separators do
+		row.separators[i]:Hide()
 	end
 	return firstCell
 end
@@ -2676,36 +2834,9 @@ local function MemberTooltip(item)
 	-- WoW Forever : Héritage, puis rien d'autre (chambre forte, écus, ressources, renommées, runes,
 	-- campagnes, exploration : propres à Retail).
 	if not IS_RETAIL then
-		local legacy = sections.H
-		if legacy and legacy.e then
-			lines[#lines + 1] = " "
-			lines[#lines + 1] = "|cffffd200" .. L["Héritage"] .. "|r"
-			lines[#lines + 1] = "  " .. L["Points gagnés : %s"]:format(legacy.e .. (legacy.m and (" / " .. legacy.m) or ""))
-			local spent = LegacySpent(legacy)
-			if spent then
-				lines[#lines + 1] = "  " .. L["Points dépensés : %s"]:format(spent .. (legacy.x and (" / " .. legacy.x) or ""))
-				for _, tree in ipairs(LegacyTrees() or {}) do
-					local inTree = tonumber(legacy["s" .. tostring(tree.id)])
-					if inTree then
-						lines[#lines + 1] = "    " .. L["%s : %s"]:format(tree.name, inTree)
-						for _, node in ipairs(ns.LegacyNodeLines and ns.LegacyNodeLines(legacy, tree.id) or {}) do
-							lines[#lines + 1] = "      |cffb0b0b0" .. node .. "|r"
-						end
-					end
-				end
-			end
-			local unspent = tonumber(legacy.u)
-			if unspent and unspent > 0 then
-				lines[#lines + 1] = "  |cff40ff40" .. L["%d point(s) à dépenser"]:format(unspent) .. "|r"
-			end
-			if legacy.d then
-				lines[#lines + 1] = "  " .. L["Défis : %s / %s"]:format(legacy.d, legacy.t)
-			end
-		end
-		-- Livres, sac de couchage, accès (Decouverte.lua).
-		for _, line in ipairs(ns.DiscoveryTooltipLines and ns.DiscoveryTooltipLines(sections.K) or {}) do
-			lines[#lines + 1] = line
-		end
+		lines[#lines + 1] = " "
+		lines[#lines + 1] = "|cff999999" .. L["Survol d'une case : détail de la colonne. Clic : accès aux donjons et raids."]
+			.. "|r"
 		return lines
 	end
 
@@ -3244,39 +3375,6 @@ local function Build()
 	listPanel:SetPoint("TOPLEFT", 12, -36)
 	listPanel:SetPoint("BOTTOMRIGHT", -12, 12)
 
-	-- WoW Forever (2.22.0) : points d'Héritage et défis, communs au compte, en haut à droite de la
-	-- liste du résumé (« Héritage 120/500 · Défis 3/111 »), au lieu de deux colonnes qui
-	-- répétaient la même valeur sur chaque ligne. Valeurs du compte du personnage joué ; celles
-	-- des autres comptes restent dans l'infobulle de leurs personnages. Survol : piste de
-	-- récompenses, ou défis les plus rentables (Legacy.lua).
-	if not IS_RETAIL then
-		local function Badge(tip)
-			local badge = CreateFrame("Frame", nil, listPanel)
-			badge:SetSize(10, 16)
-			badge.text = badge:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightSmall"))
-			badge.text:SetPoint("RIGHT")
-			badge:EnableMouse(true)
-			badge:SetScript("OnEnter", function(self)
-				GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-				GameTooltip:AddLine(tip[1])
-				GameTooltip:AddLine(tip[2], 1, 1, 1, true)
-				if tip[3] then
-					pcall(tip[3], GameTooltip)
-				end
-				ShowTooltip()
-			end)
-			badge:SetScript("OnLeave", GameTooltip_Hide)
-			badge:Hide()
-			return badge
-		end
-		local challenges = Badge({ L["Défis d'Héritage"], L["Défis faits / total, communs au compte du personnage joué."],
-			ns.AddLegacyChallengeLines })
-		challenges:SetPoint("TOPRIGHT", listPanel, "TOPRIGHT", -10, -6)
-		local legacy = Badge({ L["Points d'Héritage"], L["Points gagnés par les défis, communs au compte du "
-			.. "personnage joué / maximum. Autres comptes : infobulle de leurs personnages."], ns.AddLegacyRewardLines })
-		legacy:SetPoint("RIGHT", challenges, "LEFT", -12, 0)
-		frame.legacyBadge, frame.challengeBadge = legacy, challenges
-	end
 
 	-- Poignée de redimensionnement (coin bas-droit, comme la fenêtre de Polypode), au-dessus de
 	-- la liste ; taille gardée par personnage.
@@ -3331,6 +3429,8 @@ local function Build()
 		onClick = function(data)
 			if data.columnHeader then
 				SetSort("name")
+			elseif data.accessRow or data.expandable then
+				ns.ToggleAccess(data.key)
 			elseif data.quest then
 				OpenInQuestLog(data)
 			elseif data.collapseSet then -- en-tête d'extension ou de catégorie : replier / déplier
@@ -3341,6 +3441,9 @@ local function Build()
 		tooltip = function(data)
 			if data.groupHeader or data.columnHeader or data.campaignColumns or data.questColumns then
 				return nil -- pas d'infobulle sur une ligne d'en-tête
+			elseif data.accessRow then
+				local sections = DataFor(data.key)
+				return ns.DiscoveryAccessTooltip(sections and sections.K, data.access)
 			elseif data.quest then
 				return QuestTooltip(data)
 			elseif data.campaignHeader then
@@ -3591,28 +3694,10 @@ function P.RefreshSuivi()
 	collapseBtn.collapseAll = anyOpen
 	collapseBtn:SetText(anyOpen and L["Tout replier"] or L["Tout déplier"])
 	collapseBtn:SetShown(#headers > 0)
-	-- WoW Forever, résumé : encart Héritage / Défis du compte (voir Build).
-	local badgeLeft
-	if frame.legacyBadge then
-		local summary = not (settings.activityMode or settings.campaignMode or settings.questMode)
-		local legacy = summary and (OwnSections() or {}).H or {}
-		local function SetBadge(badge, text)
-			badge.text:SetText(text or "")
-			badge:SetWidth(math.max(10, badge.text:GetStringWidth()))
-			badge:SetShown(text ~= nil)
-		end
-		SetBadge(frame.legacyBadge, legacy.e and (L["Héritage"] .. " |cffffd200" .. legacy.e
-			.. (legacy.m and ("/" .. legacy.m) or "") .. "|r") or nil)
-		SetBadge(frame.challengeBadge, legacy.d and (L["Défis"] .. " |cffffd200" .. legacy.d .. "/" .. legacy.t .. "|r") or nil)
-		badgeLeft = (frame.legacyBadge:IsShown() and frame.legacyBadge)
-			or (frame.challengeBadge:IsShown() and frame.challengeBadge) or nil
-	end
 	listPanel.header:ClearAllPoints()
 	listPanel.header:SetPoint("TOPLEFT", 10, -8)
 	if #headers > 0 then
 		listPanel.header:SetPoint("RIGHT", collapseBtn, "LEFT", -6, 0)
-	elseif badgeLeft then
-		listPanel.header:SetPoint("RIGHT", badgeLeft, "LEFT", -12, 0)
 	else
 		listPanel.header:SetPoint("RIGHT", -10, 0)
 	end
