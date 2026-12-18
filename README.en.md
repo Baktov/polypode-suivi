@@ -254,7 +254,10 @@ With Polypode 2.29 and later, the Tracker and Grid windows follow Polypode's **W
     check mark once obtained), **Access** (dungeon and raid access obtained out of 6: City of
     Dalaran (sewer key), Maraudon, Blackrock Depths, Scholomance, Upper Blackrock Spire, Onyxia's
     Lair; "+n" in yellow for those started; no Molten Core, Blackwing Lair or Naxxramas, not open
-    on Forever yet);
+    on Forever yet). Two **optional** accesses, without quests, are tracked separately (unfolded
+    rows and hover, not in the total): the **Tome of Dalaran** (Black Tome from Shadowfang Keep,
+    turned into the Tome, which summons an optional boss in the City of Dalaran) and the **Scarlet
+    Key** (Scarlet Monastery);
   - **hovering a cell**: the details of its column for this character (Legacy: points, bonuses
     chosen in each tree; books and next library reward; sleeping bag step; each access with its
     steps done); hovering the name: mail;
@@ -265,8 +268,8 @@ With Polypode 2.29 and later, the Tracker and Grid windows follow Polypode's **W
     done, in progress or to do. Click again: folded (kept per character).
 
   The game's Legacy panel does not need to be opened. The quest and item IDs and the levels were
-  taken from NaowhForever's data ("Discovery" panel), and for the Dalaran Sewer Key from QuestieDB's
-  and Attune's.
+  taken from NaowhForever's data ("Discovery" panel), and for the Dalaran Sewer Key, the Tome of Dalaran
+  and the Scarlet Key from QuestieDB's and Attune's.
 
 ---
 

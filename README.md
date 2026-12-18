@@ -274,7 +274,10 @@ Avec Polypode 2.29 et suivants, les fenêtres Suivi et Grille suivent l'option *
     couchage douillet, ou coche s'il est obtenu), **Accès** (accès aux donjons et raids obtenus sur
     6 : Cité de Dalaran (clé des égouts), Maraudon, Profondeurs de Rochenoire, Scholomance, sommet
     du pic Rochenoire, repaire d'Onyxia ; « +n » en jaune pour ceux commencés ; pas de Cœur du
-    Magma, de Repaire de l'Aile noire ni de Naxxramas, pas encore ouverts sur Forever) ;
+    Magma, de Repaire de l'Aile noire ni de Naxxramas, pas encore ouverts sur Forever). Deux accès
+    **facultatifs**, sans quête, sont suivis à part (lignes dépliées et survol, pas dans le
+    total) : le **Tome de Dalaran** (Grimoire noir du Donjon d'Ombrecroc, changé en Tome, qui fait
+    venir un boss facultatif dans la Cité de Dalaran) et la **Clé écarlate** (Monastère écarlate) ;
   - **survol d'une case** : le détail de sa colonne pour ce personnage (Héritage : points, bonus
     choisis dans chaque arbre ; livres et prochaine récompense de la bibliothèque ; étape du sac ;
     chaque accès avec ses étapes faites) ; survol du nom : courrier ;
@@ -286,7 +289,8 @@ Avec Polypode 2.29 et suivants, les fenêtres Suivi et Grille suivent l'option *
 
   Le panneau Héritage du jeu n'a pas besoin d'être ouvert. Les identifiants des quêtes et des
   objets et les niveaux ont été relevés dans les données de NaowhForever (panneau « Découverte »),
-  et pour la clé des égouts de Dalaran dans celles de QuestieDB et d'Attune.
+  et pour la clé des égouts de Dalaran, le Tome de Dalaran et la Clé écarlate dans celles de
+  QuestieDB et d'Attune.
 
 ---
 
@@ -348,7 +352,7 @@ other language).*
 
 ## Version
 
-`2.24.0` : WoW Forever : nouveau groupe **Achats** entre l'Héritage et la Découverte, avec les colonnes **Double spé** (achetée ou non) et **Monture** (non, normale, rapide) ; la **clé des égouts de Dalaran** (Cité de Dalaran, chaînes Alliance et Horde) rejoint les accès. Rien ne change sur Retail.
+`2.24.0` : WoW Forever : nouveau groupe **Achats** entre l'Héritage et la Découverte, avec les colonnes **Double spé** (achetée ou non) et **Monture** (non, normale, rapide) ; la **clé des égouts de Dalaran** (Cité de Dalaran, chaînes Alliance et Horde) rejoint les accès, ainsi que le **Tome de Dalaran** et la **Clé écarlate**, marqués « facultatif » et hors du total. Rien ne change sur Retail.
 
 `2.23.0` : allemand : guillemets » « à la place de „ “ ; WoW Forever : nouvelles colonnes **Livres** (bibliothèque), **Sac** (sac de couchage douillet) et **Accès** (donjons et raids) ; groupes **Héritage** (points et défis du compte au-dessus, à la place de l'encart en haut à droite) et **Découverte** ; colonne « À dépenser » fondue dans **Dépensés** (en vert, « 0/1 (1) ») ; survol d'une case = détail de sa colonne ; clic sur un personnage = ses accès dépliés (donjons en bleu, raid en orange, niveau de la première quête, étapes dans la colonne Accès). Rien ne change sur Retail.
 `2.22.0` : WoW Forever : les points d'Héritage et les défis, communs au compte, passent en haut à droite de la liste (même survol qu'avant, plus la liste des défis déjà faits) ; à la place de leurs colonnes, une colonne par arbre d'Héritage (Métiers, Aventure, Progression) avec les points qu'y a dépensés chaque personnage. Rien ne change sur Retail.

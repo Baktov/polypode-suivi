@@ -357,4 +357,9 @@ P.AddTranslations(ns.L, "deDE", {
 	["Monture normale (60 %)"] = "Normales Reittier (60 %)",
 	["Monture rapide : à partir du niveau 60, chez l'instructeur de monte."] = "Schnelles Reittier: ab Stufe 60, beim Reitlehrer.",
 	["Monture normale à partir du niveau 40, rapide à partir du niveau 60, chez l'instructeur de monte."] = "Normales Reittier ab Stufe 40, schnelles ab Stufe 60, beim Reitlehrer.",
+	["facultatif"] = "optional",
+	["Objet n° %s"] = "Gegenstand Nr. %s",
+	["Grimoire noir : sur la table de l'archimage Arugal (Donjon d'Ombrecroc). À utiliser au foyer tellurique de la forêt des Pins-Argentés (63.4, 64.3) : il devient le Tome de Dalaran, qui fait venir un boss facultatif dans la Cité de Dalaran."] = "Schwarzer Foliant: auf dem Tisch von Erzmagier Arugal (Burg Schattenfang). Am Leylinienfokus im Silberwald (63.4, 64.3) benutzen: er wird zum Foliant von Dalaran, der einen optionalen Boss in der Stadt Dalaran herbeiruft.",
+	["Dans le coffre de l'Arcaniste Doan (Monastère écarlate, Bibliothèque) ; ouvre l'Armurerie et la Cathédrale."] = "In der Kassette von Arkanist Doan (Scharlachrotes Kloster, Bibliothek); öffnet die Waffenkammer und die Kathedrale.",
+	["Facultatif : pas compté dans la colonne Accès."] = "Optional: wird in der Spalte Zugang nicht gezählt.",
 })

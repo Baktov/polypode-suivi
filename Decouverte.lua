@@ -56,7 +56,17 @@ local SLEEPING_BAG = {
 -- Magma, du Repaire de l'Aile noire ni de Naxxramas : pas encore ouverts sur Forever. Clé des
 -- égouts de Dalaran (2.24.0) : chaînes de QuestieDB (prérequis), recoupées avec Attune ; la clé
 -- est donnée par « Heart of Disruption » (92458 Alliance, 96984 Horde).
+-- Accès facultatifs (optional, 2.24.0) : sans quête, étapes = objets possédés (itemSteps, le
+-- dernier est l'objet donné) ; hors du total de la colonne Accès. Tome de Dalaran (invoque Lyn
+-- l'Ignorée, Cité de Dalaran) : Grimoire noir pris sur la table d'Arugal (Donjon d'Ombrecroc),
+-- changé au foyer tellurique d'Ambremill (Pins-Argentés). Clé écarlate : coffre de l'Arcaniste
+-- Doan (Monastère écarlate). Identifiants et niveaux d'Attune (accès 159 et 125) et de NaowhForever.
+-- ACCESS_LAYOUT : numéro de la disposition de ACCESS, gardé dans K.v ; une donnée d'une autre
+-- disposition (version précédente) n'est pas relue, elle sera remplacée à la prochaine connexion.
+local ACCESS_LAYOUT = 2
 local ACCESS = {
+	{ optional = true, instance = 2959, item = 275989, name = "City of Dalaran", level = 23, itemSteps = { 276561, 275989 } },
+	{ optional = true, instance = 189, item = 7146, name = "Scarlet Monastery", level = 25, itemSteps = { 7146 } },
 	{ instance = 2959, item = 277507, name = "City of Dalaran", level = 30, steps = {
 		A = { 92432, 92458 },
 		H = { 544, 93680, 545, 92434, 96984 } } },
@@ -71,6 +81,9 @@ local ACCESS = {
 		H = { 4903, 4941, 4974, 6566, 6567, 6568, 6569, 6570, 6582, 6583, 6584, 6585, 6601, 6602 } } },
 }
 for _, entry in ipairs(ACCESS) do
+	if entry.itemSteps then
+		entry.steps = { A = entry.itemSteps } -- étapes = objets
+	end
 	entry.steps.H = entry.steps.H or entry.steps.A -- même chaîne pour les deux factions
 end
 
@@ -162,12 +175,13 @@ function ns.ReadDiscovery()
 	for n, entry in ipairs(ACCESS) do
 		local chain = entry.steps[side]
 		local states, started = {}, false
-		local obtained = QuestDone(chain[#chain]) or Owned(entry.item)
-		for i, quest in ipairs(chain) do
-			if obtained or QuestDone(quest) then
+		local items = entry.itemSteps
+		local obtained = Owned(entry.item) or (not items and QuestDone(chain[#chain]))
+		for i, step in ipairs(chain) do
+			if obtained or (items and Owned(step)) or (not items and QuestDone(step)) then
 				states[i] = "1"
 				started = true
-			elseif OnQuest(quest) then
+			elseif not items and OnQuest(step) then
 				states[i] = "2"
 				started = true
 			else
@@ -178,6 +192,7 @@ function ns.ReadDiscovery()
 		access[n] = obtained and "1" or started and "2" or "0"
 	end
 	data.a = table.concat(access)
+	data.v = ACCESS_LAYOUT
 	local groups = SpecGroups()
 	if groups and groups > 0 then
 		data.p = groups >= 2 and 1 or 0
@@ -209,6 +224,11 @@ local function Ratio(done, total)
 	return (done == total and GREEN or "") .. done .. "/" .. total .. (done == total and "|r" or "")
 end
 
+-- Accès relevés avec la disposition actuelle de ACCESS (K.v), sinon nil : pas relus.
+function ns.DiscoveryHasAccess(K)
+	return K and K.a and tonumber(K.v) == ACCESS_LAYOUT or false
+end
+
 -- Cellules et valeurs de tri des colonnes Livres, Sac, Accès et des Achats (K = section du
 -- personnage, ou nil).
 ns.DiscoveryCells = {
@@ -230,10 +250,17 @@ ns.DiscoveryCells = {
 		return (done > 0 and "" or GREY) .. done .. "/" .. #SLEEPING_BAG.steps.A .. (done > 0 and "" or "|r"), done
 	end,
 	access = function(K)
-		if not (K and K.a) then
+		if not ns.DiscoveryHasAccess(K) then
 			return "", nil
 		end
-		local done, pending, total = Count(K.a)
+		-- Accès facultatifs hors du compte.
+		local kept = {}
+		for n, entry in ipairs(ACCESS) do
+			if not entry.optional then
+				kept[#kept + 1] = tostring(K.a):sub(n, n)
+			end
+		end
+		local done, pending, total = Count(table.concat(kept))
 		return Ratio(done, total) .. (pending > 0 and (" " .. YELLOW .. "+" .. pending .. "|r") or ""), done
 	end,
 	-- Achats (2.24.0) : double spécialisation (coche ou « Non » en gris), monte (« Non » en gris,
@@ -273,17 +300,40 @@ local function Chain(K, n)
 end
 
 -- Libellé d'un accès : « Donjon (41) : nom (objet) », en bleu pour un donjon, en orange pour un
--- raid ; niveau demandé par la première quête de la chaîne (faction du personnage).
+-- raid ; niveau demandé par la première quête de la chaîne (faction du personnage) ; « facultatif »
+-- en gris pour un accès facultatif.
 local function AccessLabel(K, n)
 	local entry = ACCESS[n]
 	local level = type(entry.level) == "table" and entry.level[K and K.f == "H" and "H" or "A"] or entry.level
 	return (entry.raid and RAID_COLOR or DUNGEON_COLOR)
 		.. (entry.raid and L["Raid (%d) : %s"] or L["Donjon (%d) : %s"]):format(level or 0, AccessName(entry)) .. "|r"
+		.. (entry.optional and (" " .. GREY .. "- " .. L["facultatif"] .. "|r") or "")
 end
 
 local function QuestName(id)
 	return (ns.QuestTitle and ns.QuestTitle(id)) or L["Quête n° %s"]:format(id)
 end
+
+-- Nom d'une étape : objet (accès facultatif) ou quête.
+local function StepName(n, step)
+	if ACCESS[n].itemSteps then
+		return C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(step) or L["Objet n° %s"]:format(step)
+	end
+	return QuestName(step)
+end
+
+-- Où trouver un accès facultatif (infobulle de sa ligne).
+local OPTIONAL_HINTS = {
+	[275989] = function()
+		return L["Grimoire noir : sur la table de l'archimage Arugal (Donjon d'Ombrecroc). À utiliser au foyer "
+			.. "tellurique de la forêt des Pins-Argentés (63.4, 64.3) : il devient le Tome de Dalaran, qui fait "
+			.. "venir un boss facultatif dans la Cité de Dalaran."]
+	end,
+	[7146] = function()
+		return L["Dans le coffre de l'Arcaniste Doan (Monastère écarlate, Bibliothèque) ; ouvre l'Armurerie et "
+			.. "la Cathédrale."]
+	end,
+}
 
 -- Infobulles des colonnes, pour un personnage : première ligne = titre.
 ns.DiscoveryTips = {
@@ -318,7 +368,7 @@ ns.DiscoveryTips = {
 	end,
 	access = function(K)
 		local lines = { L["Accès aux donjons et raids"] }
-		if not (K and K.a) then
+		if not ns.DiscoveryHasAccess(K) then
 			return lines
 		end
 		for n in ipairs(ACCESS) do
@@ -358,11 +408,14 @@ ns.DiscoveryTips = {
 ns.DiscoveryAccessCount = #ACCESS
 
 local function Obtained(K, n)
-	return tostring(K and K.a or ""):sub(n, n) == "1"
+	return ns.DiscoveryHasAccess(K) and tostring(K.a):sub(n, n) == "1"
 end
 
 -- Compteur d'un accès (colonne Accès d'une ligne dépliée) : coche si obtenu, sinon étapes faites.
 function ns.DiscoveryAccessCell(K, n)
+	if not ns.DiscoveryHasAccess(K) then
+		return ""
+	end
 	if Obtained(K, n) then
 		return CHECK
 	end
@@ -376,10 +429,10 @@ function ns.DiscoveryAccessRow(K, n)
 	if Obtained(K, n) then
 		return text
 	end
-	local states = tostring(K and K["a" .. n] or "")
-	for i, quest in ipairs(Chain(K, n)) do
+	local states = ns.DiscoveryHasAccess(K) and tostring(K["a" .. n] or "") or ""
+	for i, step in ipairs(Chain(K, n)) do
 		if states:sub(i, i) ~= "1" then
-			return text .. "  " .. (states:sub(i, i) == "2" and YELLOW or GREY) .. QuestName(quest) .. "|r"
+			return text .. "  " .. (states:sub(i, i) == "2" and YELLOW or GREY) .. StepName(n, step) .. "|r"
 		end
 	end
 	return text
@@ -388,11 +441,19 @@ end
 -- Infobulle de la ligne d'un accès : toutes les étapes, faites, en cours ou à faire.
 function ns.DiscoveryAccessTooltip(K, n)
 	local lines = { AccessLabel(K, n) }
-	local states = tostring(K and K["a" .. n] or "")
-	for i, quest in ipairs(Chain(K, n)) do
+	local states = ns.DiscoveryHasAccess(K) and tostring(K["a" .. n] or "") or ""
+	for i, step in ipairs(Chain(K, n)) do
 		local state = states:sub(i, i)
 		local mark = state == "1" and CHECK or state == "2" and (YELLOW .. L["en cours"] .. "|r") or (GREY .. L["à faire"] .. "|r")
-		lines[#lines + 1] = i .. ". " .. QuestName(quest) .. "  " .. mark
+		lines[#lines + 1] = i .. ". " .. StepName(n, step) .. "  " .. mark
+	end
+	local entry = ACCESS[n]
+	if entry.optional then
+		local hint = OPTIONAL_HINTS[entry.item]
+		if hint then
+			lines[#lines + 1] = GREY .. hint() .. "|r"
+		end
+		lines[#lines + 1] = GREY .. L["Facultatif : pas compté dans la colonne Accès."] .. "|r"
 	end
 	return lines
 end

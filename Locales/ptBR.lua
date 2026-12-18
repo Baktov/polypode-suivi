@@ -357,4 +357,9 @@ P.AddTranslations(ns.L, "ptBR", {
 	["Monture normale (60 %)"] = "Montaria normal (60%)",
 	["Monture rapide : à partir du niveau 60, chez l'instructeur de monte."] = "Montaria rápida: a partir do nível 60, com o instrutor de montaria.",
 	["Monture normale à partir du niveau 40, rapide à partir du niveau 60, chez l'instructeur de monte."] = "Montaria normal a partir do nível 40, rápida a partir do nível 60, com o instrutor de montaria.",
+	["facultatif"] = "opcional",
+	["Objet n° %s"] = "Item nº %s",
+	["Grimoire noir : sur la table de l'archimage Arugal (Donjon d'Ombrecroc). À utiliser au foyer tellurique de la forêt des Pins-Argentés (63.4, 64.3) : il devient le Tome de Dalaran, qui fait venir un boss facultatif dans la Cité de Dalaran."] = "Tomo Negro: na mesa do arquimago Arugal (Bastilha da Presa Negra). Use-o no foco de linha de ley da Floresta de Pinhaprata (63.4, 64.3): ele vira o Tomo de Dalaran, que invoca um chefe opcional na Cidade de Dalaran.",
+	["Dans le coffre de l'Arcaniste Doan (Monastère écarlate, Bibliothèque) ; ouvre l'Armurerie et la Cathédrale."] = "No cofre do arcanista Doan (Monastério Escarlate, Biblioteca); abre o Arsenal e a Catedral.",
+	["Facultatif : pas compté dans la colonne Accès."] = "Opcional: não contado na coluna Acesso.",
 })

@@ -2536,7 +2536,7 @@ local function BuildMemberTable(items)
 		while index <= #items do
 			local item = items[index]
 			local sections = item.key and DataFor(item.key)
-			if sections and sections.K and sections.K.a then
+			if sections and ns.DiscoveryHasAccess and ns.DiscoveryHasAccess(sections.K) then
 				item.expandable = true
 				item.expanded = expanded[item.key] and true or false
 				if item.expanded then

@@ -357,4 +357,9 @@ P.AddTranslations(ns.L, "enUS", {
 	["Monture normale (60 %)"] = "Normal mount (60%)",
 	["Monture rapide : à partir du niveau 60, chez l'instructeur de monte."] = "Fast mount: from level 60, from the riding instructor.",
 	["Monture normale à partir du niveau 40, rapide à partir du niveau 60, chez l'instructeur de monte."] = "Normal mount from level 40, fast from level 60, from the riding instructor.",
+	["facultatif"] = "optional",
+	["Objet n° %s"] = "Item #%s",
+	["Grimoire noir : sur la table de l'archimage Arugal (Donjon d'Ombrecroc). À utiliser au foyer tellurique de la forêt des Pins-Argentés (63.4, 64.3) : il devient le Tome de Dalaran, qui fait venir un boss facultatif dans la Cité de Dalaran."] = "Black Tome: on Archmage Arugal's table (Shadowfang Keep). Use it at the leyline focus in Silverpine Forest (63.4, 64.3): it becomes the Tome of Dalaran, which summons an optional boss in the City of Dalaran.",
+	["Dans le coffre de l'Arcaniste Doan (Monastère écarlate, Bibliothèque) ; ouvre l'Armurerie et la Cathédrale."] = "In Arcanist Doan's strongbox (Scarlet Monastery, Library); opens the Armory and the Cathedral.",
+	["Facultatif : pas compté dans la colonne Accès."] = "Optional: not counted in the Access column.",
 })
