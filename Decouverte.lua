@@ -12,7 +12,9 @@ local L = ns.L
 --   s = étapes faites de la chaîne du sac de couchage (SLEEPING_BAG), o = 1 si le sac est obtenu ;
 --   a = un caractère par accès de ACCESS : 1 obtenu (dernière quête rendue ou objet possédé),
 --       2 commencé (une étape faite ou dans le journal), 0 pas commencé ;
---   a<n> = un caractère par étape de l'accès n : 1 rendue, 2 dans le journal, 0 à faire.
+--   a<n> = un caractère par étape de l'accès n : 1 rendue, 2 dans le journal, 0 à faire ;
+--   p = 1 double spécialisation achetée, 0 non (absent si le jeu ne répond pas) ;
+--   r = monte : 0 pas achetée, 1 normale, 2 rapide (2.24.0).
 -- Seuls des identifiants du jeu (quêtes, objets, instances) sont repris ; ils ont été relevés dans
 -- les données de NaowhForever (panneau « Découverte », chaînes de quêtes), qui donne aussi le
 -- chemin de chaque étape. Rien sur Retail.
@@ -51,8 +53,13 @@ local SLEEPING_BAG = {
 -- Accès aux donjons puis aux raids : instance (nom par GetRealZoneText), objet donné (clé,
 -- amulette...) ou nil, nom de repli, niveau demandé par la première quête (nombre ou par faction),
 -- et quêtes de la chaîne dans l'ordre, par faction (la dernière donne l'accès). Pas de Cœur du
--- Magma : pas encore ouvert sur Forever.
+-- Magma, du Repaire de l'Aile noire ni de Naxxramas : pas encore ouverts sur Forever. Clé des
+-- égouts de Dalaran (2.24.0) : chaînes de QuestieDB (prérequis), recoupées avec Attune ; la clé
+-- est donnée par « Heart of Disruption » (92458 Alliance, 96984 Horde).
 local ACCESS = {
+	{ instance = 2959, item = 277507, name = "City of Dalaran", level = 30, steps = {
+		A = { 92432, 92458 },
+		H = { 544, 93680, 545, 92434, 96984 } } },
 	{ instance = 349, item = 17191, name = "Maraudon", level = 41, steps = { A = { 7044, 7046 } } },
 	{ instance = 230, item = 11000, name = "Blackrock Depths", level = 48, steps = { A = { 3801, 3802 } } },
 	{ instance = 289, item = 13704, name = "Scholomance", level = 50, steps = {
@@ -85,6 +92,27 @@ end
 
 local function Owned(item)
 	return item and item > 0 and C_Item and C_Item.GetItemCount and C_Item.GetItemCount(item, true) > 0 or false
+end
+
+-- Achats (2.24.0) : monte apprise (sorts de Forever : Apprentice Riding = monture normale 60 %,
+-- Journeyman Riding = rapide 100 %) et nombre de groupes de talents (2 = double spécialisation
+-- achetée ; GetNumSpecGroups, celui de l'interface des talents de Forever).
+local RIDING_NORMAL, RIDING_FAST = 33388, 33391
+
+local function Knows(spell)
+	if C_SpellBook and C_SpellBook.IsSpellKnown then
+		return C_SpellBook.IsSpellKnown(spell, Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0) or false
+	end
+	return IsPlayerSpell and IsPlayerSpell(spell) or false
+end
+
+local function SpecGroups()
+	local get = GetNumSpecGroups or (C_SpecializationInfo and C_SpecializationInfo.GetNumSpecGroups)
+	if not get then
+		return nil
+	end
+	local ok, count = pcall(get)
+	return ok and tonumber(count) or nil
 end
 
 function ns.ReadDiscovery()
@@ -150,6 +178,11 @@ function ns.ReadDiscovery()
 		access[n] = obtained and "1" or started and "2" or "0"
 	end
 	data.a = table.concat(access)
+	local groups = SpecGroups()
+	if groups and groups > 0 then
+		data.p = groups >= 2 and 1 or 0
+	end
+	data.r = Knows(RIDING_FAST) and 2 or Knows(RIDING_NORMAL) and 1 or 0
 	return data
 end
 
@@ -176,7 +209,8 @@ local function Ratio(done, total)
 	return (done == total and GREEN or "") .. done .. "/" .. total .. (done == total and "|r" or "")
 end
 
--- Cellules et valeurs de tri des trois colonnes (K = section du personnage, ou nil).
+-- Cellules et valeurs de tri des colonnes Livres, Sac, Accès et des Achats (K = section du
+-- personnage, ou nil).
 ns.DiscoveryCells = {
 	books = function(K)
 		if not (K and K.b) then
@@ -201,6 +235,25 @@ ns.DiscoveryCells = {
 		end
 		local done, pending, total = Count(K.a)
 		return Ratio(done, total) .. (pending > 0 and (" " .. YELLOW .. "+" .. pending .. "|r") or ""), done
+	end,
+	-- Achats (2.24.0) : double spécialisation (coche ou « Non » en gris), monte (« Non » en gris,
+	-- « Normale », « Rapide » en vert).
+	dualSpec = function(K)
+		local bought = tonumber(K and K.p)
+		if not bought then
+			return "", nil
+		end
+		return bought == 1 and CHECK or (GREY .. L["Non"] .. "|r"), bought
+	end,
+	riding = function(K)
+		local riding = tonumber(K and K.r)
+		if not riding then
+			return "", nil
+		end
+		if riding >= 2 then
+			return GREEN .. L["Rapide"] .. "|r", 2
+		end
+		return riding == 1 and L["Normale"] or (GREY .. L["Non"] .. "|r"), riding
 	end,
 }
 
@@ -270,6 +323,32 @@ ns.DiscoveryTips = {
 		end
 		for n in ipairs(ACCESS) do
 			lines[#lines + 1] = AccessLabel(K, n) .. "  " .. ns.DiscoveryAccessCell(K, n)
+		end
+		return lines
+	end,
+	dualSpec = function(K)
+		local lines = { L["Double spécialisation"] }
+		local bought = tonumber(K and K.p)
+		if bought == 1 then
+			lines[#lines + 1] = GREEN .. L["Achetée"] .. "|r"
+		elseif bought == 0 then
+			lines[#lines + 1] = L["Pas achetée"]
+			lines[#lines + 1] = GREY .. L["Chez l'entraîneur de classe, à partir du niveau 40."] .. "|r"
+		end
+		return lines
+	end,
+	riding = function(K)
+		local lines = { L["Monte"] }
+		local riding = tonumber(K and K.r)
+		if riding and riding >= 2 then
+			lines[#lines + 1] = GREEN .. L["Monture rapide (100 %)"] .. "|r"
+		elseif riding == 1 then
+			lines[#lines + 1] = L["Monture normale (60 %)"]
+			lines[#lines + 1] = GREY .. L["Monture rapide : à partir du niveau 60, chez l'instructeur de monte."] .. "|r"
+		elseif riding == 0 then
+			lines[#lines + 1] = L["Pas achetée"]
+			lines[#lines + 1] = GREY .. L["Monture normale à partir du niveau 40, rapide à partir du niveau 60, "
+				.. "chez l'instructeur de monte."] .. "|r"
 		end
 		return lines
 	end,

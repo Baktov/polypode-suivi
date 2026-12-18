@@ -2220,12 +2220,13 @@ local function MemberColumns()
 			end, tip = { tree.name, L["Points d'Héritage dépensés par ce personnage dans cet arbre. Bonus choisis, "
 				.. "avec leur rang : infobulle du personnage."] } }
 		end
-		-- Découverte et accès (Decouverte.lua, 2.23.0) : livres de bibliothèque, sac de couchage,
-		-- clés et accès des donjons et des raids. Détail : infobulle du personnage.
+		-- Achats (2.24.0), puis Découverte et accès (Decouverte.lua, 2.23.0) : double
+		-- spécialisation, monte ; livres de bibliothèque, sac de couchage, clés et accès des
+		-- donjons et des raids. Détail : infobulle du personnage.
 		local cells, tips = ns.DiscoveryCells, ns.DiscoveryTips
 		if cells and tips then
-			local function Column(title, kind, id, tipTitle, tipText)
-				columns[#columns + 1] = { title, group = "discovery", function(sections)
+			local function Column(title, kind, id, tipTitle, tipText, group)
+				columns[#columns + 1] = { title, group = group or "discovery", function(sections)
 					return (cells[kind](sections.K))
 				end, id = id, cellTip = function(sections)
 					return tips[kind](sections.K)
@@ -2233,6 +2234,10 @@ local function MemberColumns()
 					return select(2, cells[kind](sections.K))
 				end, tip = { tipTitle, tipText } }
 			end
+			Column(L["Double spé"], "dualSpec", "dualSpec", L["Double spécialisation"],
+				L["Coche si la double spécialisation est achetée."], "training")
+			Column(L["Monture"], "riding", "riding", L["Monte"],
+				L["Monte achetée : non, normale (60 %) ou rapide (100 %)."], "training")
 			Column(L["Livres"], "books", "books", L["Livres de bibliothèque"],
 				L["Livres rendus / livres de votre faction ; en jaune, ceux trouvés mais pas encore rendus. "
 					.. "Survol d'une case : détail du personnage."])
@@ -2517,6 +2522,8 @@ local function BuildMemberTable(items)
 						ns.AddLegacyChallengeLines(tooltip)
 					end
 				end }
+		elseif span.group == "training" then
+			span.label = L["Achats"]
 		else
 			span.label = L["Découverte"]
 		end
@@ -4048,6 +4055,7 @@ for _, event in ipairs({
 	"CHALLENGE_MODE_COMPLETED", "ENCOUNTER_END", -- semaine (clés, boss)
 	"ACHIEVEMENT_EARNED", -- défis d'Héritage (WoW Forever)
 	"PLAYER_LEVEL_UP", "PLAYER_EQUIPMENT_CHANGED", "SKILL_LINES_CHANGED", -- grille (niveau, ilvl, métiers)
+	"LEARNED_SPELL_IN_SKILL_LINE", "LEARNED_SPELL_IN_TAB", "PLAYER_TALENT_UPDATE", -- achats (WoW Forever : monte, double spé)
 }) do
 	if not (C_EventUtils and C_EventUtils.IsEventValid) or C_EventUtils.IsEventValid(event) then
 		pcall(events.RegisterEvent, events, event)

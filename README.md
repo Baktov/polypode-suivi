@@ -259,19 +259,22 @@ Avec Polypode 2.29 et suivants, les fenêtres Suivi et Grille suivent l'option *
 - Sur **WoW Forever**, tout ce qui est propre à Retail est masqué : boutons **Activités** et
   **Campagnes** (**Quêtes** prend leur place), colonnes Retail du résumé, saison dans l'en-tête,
   options des campagnes et renommées. Le résumé suit à la place l'**Héritage** et quelques quêtes
-  propres à Forever, en deux groupes de colonnes, chacun titré au-dessus de ses colonnes :
+  propres à Forever, en trois groupes de colonnes, chacun titré au-dessus de ses colonnes :
   - **Héritage** : au-dessus du groupe, centrés, les points gagnés et les défis du **compte** du
     personnage joué (« Héritage 12/65 · Défis 3/111 ») ; survol : la piste de récompenses, les 10
     défis pas encore faits qui rapportent le plus de points et les **défis déjà faits** (les 15 plus
     récents). Colonnes par personnage : **Dépensés** (points placés dans ses arbres / plafond ; en
     vert avec entre parenthèses les points encore à dépenser, par exemple « 0/1 (1) »), puis une colonne par arbre (**Métiers**, **Aventure**, **Progression**,
     au nom donné par le jeu) ;
+  - **Achats** : **Double spé** (coche si la double spécialisation est achetée, « Non » en gris
+    sinon) et **Monture** (monte apprise : « Non » en gris, « Normale » à 60 %, « Rapide » à 100 %
+    en vert) ;
   - **Découverte** : **Livres** (livres de bibliothèque rendus / livres de votre faction, « +n » en
     jaune pour ceux trouvés pas encore rendus), **Sac** (étapes de la chaîne cachée du sac de
     couchage douillet, ou coche s'il est obtenu), **Accès** (accès aux donjons et raids obtenus sur
-    5 : Maraudon, Profondeurs de Rochenoire, Scholomance, sommet du pic Rochenoire, repaire
-    d'Onyxia ; « +n » en jaune pour ceux commencés ; pas de Cœur du Magma, pas encore ouvert sur
-    Forever) ;
+    6 : Cité de Dalaran (clé des égouts), Maraudon, Profondeurs de Rochenoire, Scholomance, sommet
+    du pic Rochenoire, repaire d'Onyxia ; « +n » en jaune pour ceux commencés ; pas de Cœur du
+    Magma, de Repaire de l'Aile noire ni de Naxxramas, pas encore ouverts sur Forever) ;
   - **survol d'une case** : le détail de sa colonne pour ce personnage (Héritage : points, bonus
     choisis dans chaque arbre ; livres et prochaine récompense de la bibliothèque ; étape du sac ;
     chaque accès avec ses étapes faites) ; survol du nom : courrier ;
@@ -282,7 +285,8 @@ Avec Polypode 2.29 et suivants, les fenêtres Suivi et Grille suivent l'option *
     personnage).
 
   Le panneau Héritage du jeu n'a pas besoin d'être ouvert. Les identifiants des quêtes et des
-  objets et les niveaux ont été relevés dans les données de NaowhForever (panneau « Découverte »).
+  objets et les niveaux ont été relevés dans les données de NaowhForever (panneau « Découverte »),
+  et pour la clé des égouts de Dalaran dans celles de QuestieDB et d'Attune.
 
 ---
 
@@ -343,6 +347,8 @@ other language).*
 ---
 
 ## Version
+
+`2.24.0` : WoW Forever : nouveau groupe **Achats** entre l'Héritage et la Découverte, avec les colonnes **Double spé** (achetée ou non) et **Monture** (non, normale, rapide) ; la **clé des égouts de Dalaran** (Cité de Dalaran, chaînes Alliance et Horde) rejoint les accès. Rien ne change sur Retail.
 
 `2.23.0` : allemand : guillemets » « à la place de „ “ ; WoW Forever : nouvelles colonnes **Livres** (bibliothèque), **Sac** (sac de couchage douillet) et **Accès** (donjons et raids) ; groupes **Héritage** (points et défis du compte au-dessus, à la place de l'encart en haut à droite) et **Découverte** ; colonne « À dépenser » fondue dans **Dépensés** (en vert, « 0/1 (1) ») ; survol d'une case = détail de sa colonne ; clic sur un personnage = ses accès dépliés (donjons en bleu, raid en orange, niveau de la première quête, étapes dans la colonne Accès). Rien ne change sur Retail.
 `2.22.0` : WoW Forever : les points d'Héritage et les défis, communs au compte, passent en haut à droite de la liste (même survol qu'avant, plus la liste des défis déjà faits) ; à la place de leurs colonnes, une colonne par arbre d'Héritage (Métiers, Aventure, Progression) avec les points qu'y a dépensés chaque personnage. Rien ne change sur Retail.

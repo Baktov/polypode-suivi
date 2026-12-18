@@ -239,18 +239,22 @@ With Polypode 2.29 and later, the Tracker and Grid windows follow Polypode's **W
 - On **WoW Forever**, everything specific to Retail is hidden: **Activities** and **Campaigns**
   buttons (**Quests** takes their place), Retail columns of the summary, season in the header,
   campaign and renown options. The summary follows instead the **Legacy** and a few quests specific
-  to Forever, in two column groups, each titled above its columns:
+  to Forever, in three column groups, each titled above its columns:
   - **Legacy**: above the group, centred, the points earned and the challenges of the current
     character's **account** ("Legacy 12/65 · Challenges 3/111"); hover: the reward track, the 10
     challenges not done yet that award the most points and the **challenges already done** (the 15
     most recent). Columns per character: **Spent** (points placed in their trees / cap; in green
     with the points still to spend in brackets, for example "0/1 (1)"), then one column per tree (**Professions**, **Adventure**, **Progression**,
     named by the game);
+  - **Purchases**: **Dual spec** (check mark if dual specialization is bought, "No" in grey
+    otherwise) and **Mount** (riding learned: "No" in grey, "Normal" at 60%, "Fast" at 100% in
+    green);
   - **Discovery**: **Books** (library books handed in / books of your faction, "+n" in yellow for
     those found but not handed in yet), **Bag** (steps of the Cozy Sleeping Bag's hidden chain, or a
-    check mark once obtained), **Access** (dungeon and raid access obtained out of 5: Maraudon,
-    Blackrock Depths, Scholomance, Upper Blackrock Spire, Onyxia's Lair; "+n" in yellow for those
-    started; no Molten Core, not open on Forever yet);
+    check mark once obtained), **Access** (dungeon and raid access obtained out of 6: City of
+    Dalaran (sewer key), Maraudon, Blackrock Depths, Scholomance, Upper Blackrock Spire, Onyxia's
+    Lair; "+n" in yellow for those started; no Molten Core, Blackwing Lair or Naxxramas, not open
+    on Forever yet);
   - **hovering a cell**: the details of its column for this character (Legacy: points, bonuses
     chosen in each tree; books and next library reward; sleeping bag step; each access with its
     steps done); hovering the name: mail;
@@ -261,7 +265,8 @@ With Polypode 2.29 and later, the Tracker and Grid windows follow Polypode's **W
     done, in progress or to do. Click again: folded (kept per character).
 
   The game's Legacy panel does not need to be opened. The quest and item IDs and the levels were
-  taken from NaowhForever's data ("Discovery" panel).
+  taken from NaowhForever's data ("Discovery" panel), and for the Dalaran Sewer Key from QuestieDB's
+  and Attune's.
 
 ---
 
