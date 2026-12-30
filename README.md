@@ -352,7 +352,7 @@ other language).*
 
 ## Version
 
-`2.24.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois.
+`2.24.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois. Déclaré pour Retail 12.1.7.
 `2.24.0` : WoW Forever : nouveau groupe **Achats** entre l'Héritage et la Découverte, avec les colonnes **Double spé** (achetée ou non) et **Monture** (non, normale, rapide) ; la **clé des égouts de Dalaran** (Cité de Dalaran, chaînes Alliance et Horde) rejoint les accès, ainsi que le **Tome de Dalaran** et la **Clé écarlate**, marqués « facultatif » et hors du total. Rien ne change sur Retail.
 
 `2.23.0` : allemand : guillemets » « à la place de „ “ ; WoW Forever : nouvelles colonnes **Livres** (bibliothèque), **Sac** (sac de couchage douillet) et **Accès** (donjons et raids) ; groupes **Héritage** (points et défis du compte au-dessus, à la place de l'encart en haut à droite) et **Découverte** ; colonne « À dépenser » fondue dans **Dépensés** (en vert, « 0/1 (1) ») ; survol d'une case = détail de sa colonne ; clic sur un personnage = ses accès dépliés (donjons en bleu, raid en orange, niveau de la première quête, étapes dans la colonne Accès). Rien ne change sur Retail.
