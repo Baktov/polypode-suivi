@@ -184,9 +184,9 @@ function ns.AddLegacyRewardLines(tooltip)
 			local text = LevelRewards(factionID, info.level)
 			if shown == 0 then
 				tooltip:AddLine(L["Prochaine à %d points (encore %d) : %s"]:format(info.level, info.level - current, text),
-					0.25, 1, 0.25, true)
+					0.25, 1, 0.25)
 			else
-				tooltip:AddLine(L["%d points : %s"]:format(info.level, text), 0.7, 0.7, 0.7, true)
+				tooltip:AddLine(L["%d points : %s"]:format(info.level, text), 0.7, 0.7, 0.7)
 			end
 			shown = shown + 1
 			if shown >= REWARD_LINES then
@@ -195,7 +195,7 @@ function ns.AddLegacyRewardLines(tooltip)
 		end
 	end
 	if shown == 0 then
-		tooltip:AddLine(L["Toutes les récompenses de la piste sont obtenues."], 0.7, 0.7, 0.7, true)
+		tooltip:AddLine(L["Toutes les récompenses de la piste sont obtenues."], 0.7, 0.7, 0.7)
 	end
 end
 
@@ -249,7 +249,7 @@ end
 local function AddDoneLines(tooltip, done)
 	tooltip:AddLine(" ")
 	if #done == 0 then
-		tooltip:AddLine(L["Aucun défi fait pour l'instant."], 0.7, 0.7, 0.7, true)
+		tooltip:AddLine(L["Aucun défi fait pour l'instant."], 0.7, 0.7, 0.7)
 		return
 	end
 	tooltip:AddLine(L["Défis déjà faits (%d)"]:format(#done))
@@ -260,7 +260,7 @@ local function AddDoneLines(tooltip, done)
 			0.25, 1, 0.25, 0.7, 0.7, 0.7)
 	end
 	if #done > DONE_LINES then
-		tooltip:AddLine(L["... et %d autres (page « Défis » du panneau Héritage)."]:format(#done - DONE_LINES), 0.7, 0.7, 0.7, true)
+		tooltip:AddLine(L["... et %d autres (page « Défis » du panneau Héritage)."]:format(#done - DONE_LINES), 0.7, 0.7, 0.7)
 	end
 end
 
@@ -268,7 +268,7 @@ function ns.AddLegacyChallengeLines(tooltip)
 	local list, total, done = Challenges()
 	tooltip:AddLine(" ")
 	if #list == 0 then
-		tooltip:AddLine(L["Aucun défi restant ne rapporte de points."], 0.7, 0.7, 0.7, true)
+		tooltip:AddLine(L["Aucun défi restant ne rapporte de points."], 0.7, 0.7, 0.7)
 		AddDoneLines(tooltip, done)
 		return
 	end
@@ -280,7 +280,7 @@ function ns.AddLegacyChallengeLines(tooltip)
 			tooltip:AddLine("  " .. challenge.category, 0.6, 0.6, 0.6)
 		end
 	end
-	tooltip:AddLine(L["En tout : %d points à gagner par %d défis."]:format(total, #list), 0.7, 0.7, 0.7, true)
+	tooltip:AddLine(L["En tout : %d points à gagner par %d défis."]:format(total, #list), 0.7, 0.7, 0.7)
 	AddDoneLines(tooltip, done)
 end
 

@@ -591,7 +591,7 @@ local function CharacterTooltip(info, team)
 	end
 	if not (info.race or info.raceName) then
 		GameTooltip:AddLine(L["Race, ilvl et métiers connus après sa prochaine connexion (avec Polypode Suivi à jour, "
-			.. "ou Polypode Data)."], 0.6, 0.6, 0.6, true)
+			.. "ou Polypode Data)."], 0.6, 0.6, 0.6)
 	end
 end
 
@@ -877,7 +877,7 @@ local function BuildAccountsGrid()
 			end
 			if label == OTHER_ACCOUNT then
 				GameTooltip:AddLine(L["Personnages sans compte WoW, ou d'un compte qui n'a pas de colonne "
-					.. "(Options > Polypode > Suivi > Grille)."], 1, 1, 1, true)
+					.. "(Options > Polypode > Suivi > Grille)."], 1, 1, 1)
 			end
 		end }
 	end
@@ -891,7 +891,7 @@ local function BuildAccountsGrid()
 			.. (note and ("   |cff999999" .. note .. "|r") or ""), #columns, {
 				tooltip = function()
 					GameTooltip:AddLine(title)
-					GameTooltip:AddLine(L["Clic : afficher ou masquer ce bloc."], 1, 1, 1, true)
+					GameTooltip:AddLine(L["Clic : afficher ou masquer ce bloc."], 1, 1, 1)
 				end,
 				onClick = function()
 					collapsed[id] = not isCollapsed or nil
@@ -1090,7 +1090,7 @@ local function BuildMatrixGrid()
 				GameTooltip:AddLine(label)
 				if raceFile == "?" then
 					GameTooltip:AddLine(L["Personnages dont la race sera connue à leur prochaine connexion (avec "
-						.. "Polypode Suivi à jour, ou Polypode Data)."], 1, 1, 1, true)
+						.. "Polypode Suivi à jour, ou Polypode Data)."], 1, 1, 1)
 				else
 					GameTooltip:AddLine(L["%d personnage(s)"]:format(total), 1, 1, 1)
 				end
@@ -1160,7 +1160,7 @@ local function BuildMatrixGrid()
 		tooltip = function()
 			GameTooltip:AddLine(L["Lignes libres"])
 			GameTooltip:AddLine(L["Clic : afficher ou masquer les lignes libres (libellé et texte par classe, "
-				.. "communes à tous vos personnages)."], 1, 1, 1, true)
+				.. "communes à tous vos personnages)."], 1, 1, 1)
 		end,
 		onClick = function()
 			if PolypodeSuiviDB then
@@ -1179,7 +1179,7 @@ local function BuildMatrixGrid()
 			justify = "LEFT",
 			tooltip = function()
 				GameTooltip:AddLine(free.label ~= "" and free.label or L["Ligne sans nom"])
-				GameTooltip:AddLine(L["Clic : renommer. Clic droit : supprimer la ligne."], 1, 1, 1, true)
+				GameTooltip:AddLine(L["Clic : renommer. Clic droit : supprimer la ligne."], 1, 1, 1)
 			end,
 			onClick = function(cell, mouseButton)
 				if mouseButton == "RightButton" then
@@ -1201,10 +1201,10 @@ local function BuildMatrixGrid()
 					GameTooltip:AddLine((free.label ~= "" and free.label or L["Ligne sans nom"]) .. " · "
 						.. ClassName(classFile))
 					if text ~= "" then
-						GameTooltip:AddLine(text, 1, 1, 1, true)
+						GameTooltip:AddLine(text, 1, 1, 1)
 					end
 					GameTooltip:AddLine(L["Clic : modifier le texte (Entrée pour valider, Échap pour annuler)."],
-						0.6, 0.6, 0.6, true)
+						0.6, 0.6, 0.6)
 				end,
 				onClick = function(cell)
 					ShowEditor(cell, text, function(value)
@@ -1224,7 +1224,7 @@ local function BuildMatrixGrid()
 		tooltip = function()
 			GameTooltip:AddLine(L["Ajouter une ligne"])
 			GameTooltip:AddLine(L["Clic : ajoute une ligne libre en bas de la matrice (libellé et texte par "
-				.. "classe), commune à tous vos personnages."], 1, 1, 1, true)
+				.. "classe), commune à tous vos personnages."], 1, 1, 1)
 		end,
 		onClick = function()
 			local rowsList = Grid().rows
@@ -1499,7 +1499,7 @@ local function TabButton(text, width, tooltip, onClick)
 	button:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:AddLine(text)
-		GameTooltip:AddLine(tooltip, 1, 1, 1, true)
+		GameTooltip:AddLine(tooltip, 1, 1, 1)
 		if ns.ShowTooltip then
 			ns.ShowTooltip()
 		else
@@ -1588,7 +1588,7 @@ local function Build()
 		check:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:AddLine(label)
-			GameTooltip:AddLine(tip, 1, 1, 1, true)
+			GameTooltip:AddLine(tip, 1, 1, 1)
 			if ns.ShowTooltip then
 				ns.ShowTooltip()
 			else

@@ -2588,18 +2588,18 @@ local function CellHover(row, i)
 				lines = ok and lines or {}
 				GameTooltip:AddLine(lines[1] or "")
 				for i = 2, #lines do
-					GameTooltip:AddLine(lines[i], 1, 1, 1, true)
+					GameTooltip:AddLine(lines[i], 1, 1, 1)
 				end
 				ShowTooltip()
 				return
 			end
 			GameTooltip:AddLine(self.tip[1])
-			GameTooltip:AddLine(self.tip[2], 1, 1, 1, true)
+			GameTooltip:AddLine(self.tip[2], 1, 1, 1)
 			if self.tip[3] then -- lignes en plus calculées au survol (Héritage, Legacy.lua)
 				pcall(self.tip[3], GameTooltip)
 			end
 			if self.sortID then
-				GameTooltip:AddLine(L["Clic : trier par cette colonne (clic suivant : ordre inverse)"], 0.6, 0.6, 0.6, true)
+				GameTooltip:AddLine(L["Clic : trier par cette colonne (clic suivant : ordre inverse)"], 0.6, 0.6, 0.6)
 			end
 			ShowTooltip()
 		end)
@@ -2699,7 +2699,7 @@ local function LayoutCells(row, data)
 						end
 						GameTooltip:SetOwner(self, "ANCHOR_TOP")
 						GameTooltip:AddLine(groupTip[1])
-						GameTooltip:AddLine(groupTip[2], 1, 1, 1, true)
+						GameTooltip:AddLine(groupTip[2], 1, 1, 1)
 						if groupTip[3] then
 							pcall(groupTip[3], GameTooltip)
 						end
@@ -3168,7 +3168,7 @@ local function Build()
 		GameTooltip:AddLine(SuiviSettings().activityMode
 			and L["Revient au résumé par personnage (coffre, écus, ressources, runes)."]
 			or L["Affiche les activités de l'extension (gouffres, traque, factions...) avec, à droite de "
-				.. "chacune, les personnages qui l'ont faite (vert) ou commencée (jaune)."], 1, 1, 1, true)
+				.. "chacune, les personnages qui l'ont faite (vert) ou commencée (jaune)."], 1, 1, 1)
 		ShowTooltip()
 	end)
 	activityBtn:SetScript("OnLeave", GameTooltip_Hide)
@@ -3190,7 +3190,7 @@ local function Build()
 			and L["Revient au résumé par personnage (coffre, écus, ressources, runes)."]
 			or L["Affiche toutes les campagnes, par extension, avec à droite de chacune les personnages "
 				.. "qui l'ont finie (vert), commencée (jaune) ou pas faite (rouge). Survol d'une "
-				.. "campagne : avancement de chacun."], 1, 1, 1, true)
+				.. "campagne : avancement de chacun."], 1, 1, 1)
 		ShowTooltip()
 	end)
 	campaignBtn:SetScript("OnLeave", GameTooltip_Hide)
@@ -3219,7 +3219,7 @@ local function Build()
 			and L["Revient au résumé par personnage (coffre, écus, ressources, runes)."]
 			or L["Affiche les quêtes du leader de l'équipe sélectionnée avec, à droite de chacune, les "
 				.. "personnages qui ne l'ont pas (rouge), l'ont (vert) ou dont le journal n'est pas "
-				.. "connu (gris). Clic sur une quête : l'ouvrir dans le journal."], 1, 1, 1, true)
+				.. "connu (gris). Clic sur une quête : l'ouvrir dans le journal."], 1, 1, 1)
 		ShowTooltip()
 	end)
 	questBtn:SetScript("OnLeave", GameTooltip_Hide)
@@ -3265,7 +3265,7 @@ local function Build()
 				.. "de la liste à Claude. Clic : texte de la demande, à copier.")
 			or (written and "Reste à demander la mise à jour de la liste à Claude ; le bouton disparaît avec "
 				.. "la version qui la contient. Clic : texte de la demande, à copier.")
-			or "Clic : relevé des campagnes du jeu (puis /reload), pour les ajouter à la liste.", 0.6, 0.6, 0.6, true)
+			or "Clic : relevé des campagnes du jeu (puis /reload), pour les ajouter à la liste.", 0.6, 0.6, 0.6)
 		ShowTooltip()
 	end)
 	scanBtn:SetScript("OnLeave", GameTooltip_Hide)
@@ -3282,7 +3282,7 @@ local function Build()
 	optionsBtn:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:AddLine(L["Options"])
-		GameTooltip:AddLine(L["Ouvre les options du suivi (Options > AddOns > Polypode > Suivi)."], 1, 1, 1, true)
+		GameTooltip:AddLine(L["Ouvre les options du suivi (Options > AddOns > Polypode > Suivi)."], 1, 1, 1)
 		ShowTooltip()
 	end)
 	optionsBtn:SetScript("OnLeave", GameTooltip_Hide)
@@ -3306,9 +3306,9 @@ local function Build()
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:AddLine(L["Tous les personnages"])
 		GameTooltip:AddLine(L["Cochée : tous les personnages dont des informations ont été enregistrées "
-			.. "(avec leur date). Décochée : les membres de l'équipe sélectionnée."], 1, 1, 1, true)
+			.. "(avec leur date). Décochée : les membres de l'équipe sélectionnée."], 1, 1, 1)
 		if IsSolo() then
-			GameTooltip:AddLine(L["Imposée en mode solo (pas d'équipe)."], 1, 0.25, 0.25, true)
+			GameTooltip:AddLine(L["Imposée en mode solo (pas d'équipe)."], 1, 0.25, 0.25)
 		end
 		ShowTooltip()
 	end)
@@ -3338,7 +3338,7 @@ local function Build()
 		GameTooltip:AddLine(L["Joués depuis"])
 		GameTooltip:AddLine(L["Ne montre que les personnages joués depuis 1 jour, 1 semaine, 1 mois ou 1 an "
 			.. "(date de leurs dernières informations reçues), ou tous. Le personnage joué est toujours "
-			.. "affiché. Vaut pour l'équipe comme pour « Tous les personnages »."], 1, 1, 1, true)
+			.. "affiché. Vaut pour l'équipe comme pour « Tous les personnages »."], 1, 1, 1)
 		ShowTooltip()
 	end)
 	playedDropdown:SetScript("OnLeave", GameTooltip_Hide)
@@ -3359,7 +3359,7 @@ local function Build()
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:AddLine(L["Grille"])
 		GameTooltip:AddLine(L["Ouvre la grille des personnages : par compte (onglet Comptes) et par race et "
-			.. "classe (onglet Matrice)."], 1, 1, 1, true)
+			.. "classe (onglet Matrice)."], 1, 1, 1)
 		ShowTooltip()
 	end)
 	gridBtn:SetScript("OnLeave", GameTooltip_Hide)
@@ -3520,14 +3520,14 @@ local function Build()
 		if noun == "extension" then
 			GameTooltip:AddLine(self.collapseAll
 				and L["Replie toutes les extensions : ne restent que leur nom et les personnages qui les ont finies."]
-				or L["Déplie toutes les extensions : leurs campagnes sont de nouveau affichées."], 1, 1, 1, true)
+				or L["Déplie toutes les extensions : leurs campagnes sont de nouveau affichées."], 1, 1, 1)
 		else
 			GameTooltip:AddLine(self.collapseAll
 				and L["Replie toutes les catégories : ne restent que leur nom."]
-				or L["Déplie toutes les catégories : leurs activités sont de nouveau affichées."], 1, 1, 1, true)
+				or L["Déplie toutes les catégories : leurs activités sont de nouveau affichées."], 1, 1, 1)
 		end
 		GameTooltip:AddLine(noun == "extension" and L["Clic sur une extension : la replier ou la déplier seule."]
-			or L["Clic sur une catégorie : la replier ou la déplier seule."], 0.6, 0.6, 0.6, true)
+			or L["Clic sur une catégorie : la replier ou la déplier seule."], 0.6, 0.6, 0.6)
 		ShowTooltip()
 	end)
 	collapseBtn:SetScript("OnLeave", GameTooltip_Hide)
