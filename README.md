@@ -45,6 +45,10 @@ forte, nom de l'écu, catalyseur...).
 triée, les personnages sans valeur restent en bas. Le tri est gardé par personnage ; sans tri
 choisi, le leader est en tête.
 
+**Par compte** : la case à droite du titre « Personnage » range les personnages sous un en-tête par
+compte WoW (ceux que vous avez nommés dans Polypode : Alt + clic sur un personnage) ; un clic sur un
+en-tête replie ou déplie le compte, le tri vaut dans chaque compte. Demande Polypode 2.43.
+
 Les colonnes :
 
 - une **enveloppe** à gauche du nom si le personnage a du **courrier non lu**, ou un courrier qui
@@ -263,8 +267,10 @@ Avec Polypode 2.29 et suivants, les fenêtres Suivi et Grille suivent l'option *
   - **Héritage** : au-dessus du groupe, centrés, les points gagnés et les défis du **compte** du
     personnage joué (« Héritage 12/65 · Défis 3/111 ») ; survol : la piste de récompenses, les 10
     défis pas encore faits qui rapportent le plus de points et les **défis déjà faits** (les 15 plus
-    récents). Colonnes par personnage : **Dépensés** (points placés dans ses arbres / plafond ; en
-    vert avec entre parenthèses les points encore à dépenser, par exemple « 0/1 (1) »), puis une colonne par arbre (**Métiers**, **Aventure**, **Progression**,
+    récents). Colonnes par personnage : **Dépensés** (points placés dans ses arbres / points
+    gagnés par son compte Battle.net, pris sur celui de ses personnages qui en a le plus : juste même pour
+    un personnage pas reconnecté depuis ; **vert** : tous dépensés, **rouge** : il en reste, **blanc** :
+    aucun dépensé), puis une colonne par arbre (**Métiers**, **Aventure**, **Progression**,
     au nom donné par le jeu) ;
   - **Achats** : **Double spé** (coche si la double spécialisation est achetée, « Non » en gris
     sinon) et **Monture** (monte apprise : « Non » en gris, « Normale » à 60 %, « Rapide » à 100 %
@@ -352,6 +358,7 @@ other language).*
 
 ## Version
 
+`2.25.0` : case **par compte** à droite de « Personnage » : résumé regroupé par compte WoW nommé dans Polypode, comptes repliables d'un clic (demande Polypode 2.43) ; WoW Forever : colonne **Dépensés** comptée sur les points d'Héritage du **compte Battle.net** (ceux du personnage qui en a le plus), même pour un personnage pas reconnecté depuis : **vert** tous dépensés, **rouge** s'il en reste, **blanc** à 0.
 `2.24.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois. Déclaré pour Retail 12.1.7.
 `2.24.0` : WoW Forever : nouveau groupe **Achats** entre l'Héritage et la Découverte, avec les colonnes **Double spé** (achetée ou non) et **Monture** (non, normale, rapide) ; la **clé des égouts de Dalaran** (Cité de Dalaran, chaînes Alliance et Horde) rejoint les accès, ainsi que le **Tome de Dalaran** et la **Clé écarlate**, marqués « facultatif » et hors du total. Rien ne change sur Retail.
 

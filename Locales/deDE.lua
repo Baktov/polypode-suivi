@@ -176,7 +176,7 @@ P.AddTranslations(ns.L, "deDE", {
 	["Héritage"] = "Vermächtnis",
 	["Dépensés"] = "Ausgegeben",
 	["Points dépensés"] = "Ausgegebene Punkte",
-	["Points d'Héritage dépensés par ce personnage dans ses arbres / plafond par personnage ; en vert, entre parenthèses : points encore à dépenser."] = "Von diesem Charakter in seinen Bäumen ausgegebene Vermächtnispunkte / Obergrenze pro Charakter; in Grün, in Klammern: noch verfügbare Punkte.",
+	["Points d'Héritage dépensés par ce personnage / points gagnés par son compte Battle.net. Vert : tous dépensés ; rouge : il en reste à dépenser ; blanc : aucun dépensé."] = "Von diesem Charakter ausgegebene Vermächtnispunkte / von seinem Battle.net-Account verdiente Punkte. Grün: alle ausgegeben; Rot: noch Punkte verfügbar; Weiß: keine ausgegeben.",
 	["Défis"] = "Herausforderungen",
 	["Coffre"] = "Schatzkammer",
 	["Grande chambre forte"] = "Große Schatzkammer",

@@ -104,6 +104,8 @@ local DEFAULTS = {
 	showFactions = false, -- renommées dans l'infobulle (inutile avec un seul compte Battle.net :
 	-- elles y sont communes à tous les personnages)
 	width = 620, height = 340, -- taille de la fenêtre (poignée de redimensionnement)
+	groupByAccount = false, -- résumé regroupé par compte WoW (case « par compte », 2.25.0) ;
+	-- collapsedAccounts = { [groupe] = true } : comptes repliés
 	sortDesc = false, -- tri : ordre inverse (sortColumn : "name", id de colonne, ou nil = sans tri)
 	-- collapsedExpansions = { [extension] = true } : extensions repliées du panneau « Campagnes » ;
 	-- collapsedCategories = { [CategoryKey] = true } : catégories repliées du panneau « Activités »
@@ -424,6 +426,37 @@ local function LegacySpent(legacy)
 		end
 	end
 	return spent
+end
+
+-- Les points d'Héritage gagnés sont communs au compte Battle.net, mais chaque personnage n'a noté que
+-- ceux de sa dernière connexion : total = celui du personnage du compte (jeton de Polypode) qui en a
+-- le plus (2.25.0). ns.LegacyTotals() : { [jeton] = { e = gagnés, x = utilisables } }.
+function ns.LegacyToken(key)
+	local entry = P.GetCharacter(key)
+	return entry and entry.token or (key == P.GetCharKey() and P.GetTeamToken()) or nil
+end
+
+-- Section d'un personnage avec les points gagnés de son compte (copie : la donnée enregistrée reste
+-- intacte) ; inchangée si le compte ou l'Héritage est inconnu.
+function ns.WithAccountLegacy(key, sections, totals)
+	local legacy = sections and sections.H
+	local token = ns.LegacyToken(key)
+	local total = token and totals[token]
+	if not (legacy and legacy.e and total) then
+		return sections
+	end
+	local copy, legacyCopy = {}, {}
+	for name, data in pairs(sections) do
+		copy[name] = data
+	end
+	for k, v in pairs(legacy) do
+		legacyCopy[k] = v
+	end
+	legacyCopy.e, legacyCopy.x = total.e, total.x
+	local spent = LegacySpent(legacy)
+	legacyCopy.u = spent and math.max(0, total.x - spent) or legacy.u
+	copy.H = legacyCopy
+	return copy
 end
 
 -- Clé d'une activité dans la section A.
@@ -2170,7 +2203,7 @@ function ns.LegacyLines(legacy)
 	end
 	local unspent = tonumber(legacy.u)
 	if unspent and unspent > 0 then
-		lines[#lines + 1] = "|cff40ff40" .. L["%d point(s) à dépenser"]:format(unspent) .. "|r"
+		lines[#lines + 1] = ((spent or 0) > 0 and "|cffff4040" or "|cffffffff") .. L["%d point(s) à dépenser"]:format(unspent) .. "|r"
 	end
 	if legacy.d then
 		lines[#lines + 1] = L["Défis : %s / %s"]:format(legacy.d, legacy.t)
@@ -2196,15 +2229,16 @@ local function MemberColumns()
 					return ""
 				end
 				local text = spent .. (legacy.x and ("/" .. legacy.x) or "")
-				local unspent = tonumber(legacy.u)
-				if unspent and unspent > 0 then
-					return "|cff40ff40" .. text .. " (" .. unspent .. ")|r"
+				if spent == 0 then
+					return text -- blanc : personnage neuf ou pas connecté depuis longtemps
 				end
-				return text
+				local unspent = tonumber(legacy.u) or 0
+				return (unspent > 0 and "|cffff4040" or "|cff40ff40") .. text .. "|r"
 			end, id = "legacySpent", cellTip = LegacyTip, sort = function(sections)
 				return LegacySpent(sections.H)
-			end, tip = { L["Points dépensés"], L["Points d'Héritage dépensés par ce personnage dans ses "
-				.. "arbres / plafond par personnage ; en vert, entre parenthèses : points encore à dépenser."] } },
+			end, tip = { L["Points dépensés"], L["Points d'Héritage dépensés par ce personnage / points gagnés "
+				.. "par son compte Battle.net. Vert : tous dépensés ; rouge : il en reste à dépenser ; blanc : aucun "
+				.. "dépensé."] } },
 		}
 		-- Une colonne par arbre d'Héritage, au nom donné par le jeu (Métiers, Aventure, Progression).
 		for _, tree in ipairs(LegacyTrees() or {}) do
@@ -2407,6 +2441,9 @@ end
 
 -- Nom d'un personnage (enveloppe à gauche : courrier non lu, ou courrier qui expire bientôt).
 local function FormatMember(item)
+	if item.accountHeader then
+		return P.AccountHeaderText(item)
+	end
 	if item.groupHeader then
 		return "" -- ligne des groupes de colonnes : libellés placés par LayoutCells
 	end
@@ -2432,6 +2469,40 @@ local function FormatMember(item)
 	return text
 end
 
+function ns.LegacyTotals()
+	local totals = {}
+	local function Note(key, legacy)
+		local earned = tonumber(legacy and legacy.e)
+		local token = earned and ns.LegacyToken(key)
+		if token and (not totals[token] or earned > totals[token].e) then
+			-- x : plafond par personnage, s'il est un jour sous les points gagnés.
+			local cap = tonumber(legacy.x)
+			totals[token] = { e = earned, x = cap and cap > 0 and math.min(cap, earned) or earned }
+		end
+	end
+	for key, entry in pairs(received) do
+		Note(key, entry.sections and entry.sections.H)
+	end
+	Note(P.GetCharKey(), (OwnSections() or {}).H)
+	return totals
+end
+
+-- Case « par compte » de la ligne d'en-tête (Polypode 2.43) ; masquée sur les autres lignes.
+function ns.UpdateAccountCheck(row, data)
+	if not P.UpdateAccountCheck then
+		return
+	end
+	local room = listPanel:GetWidth() - 28
+	for _, width in ipairs(memberColumns) do
+		room = room - (width > 0 and width + COLUMN_GAP or 0)
+	end
+	P.UpdateAccountCheck(row, data.columnHeader and { checked = SuiviSettings().groupByAccount, room = room,
+		onToggle = function(checked)
+			SuiviSettings().groupByAccount = checked
+			P.RefreshSuivi()
+		end } or nil)
+end
+
 -- Déplie ou replie les accès d'un personnage (WoW Forever), gardé par personnage joué.
 function ns.ToggleAccess(key)
 	local settings = SuiviSettings()
@@ -2447,8 +2518,12 @@ local function BuildMemberTable(items)
 	SortItems(items, columns)
 	local header = { columnHeader = true, cells = {}, tips = {}, ids = {} }
 	local used = {}
+	local legacyTotals = not IS_RETAIL and ns.LegacyTotals() or nil
 	for _, item in ipairs(items) do
 		local sections = DataFor(item.key)
+		if legacyTotals then
+			sections = ns.WithAccountLegacy(item.key, sections, legacyTotals)
+		end
 		item.cells = {}
 		item.cellTips = {}
 		local key = item.key
@@ -2556,6 +2631,11 @@ local function BuildMemberTable(items)
 			end
 			index = index + 1
 		end
+	end
+	if SuiviSettings().groupByAccount and P.GroupItemsByAccount then
+		table.remove(items, 1)
+		items = P.GroupItemsByAccount(items, CollapsedSet("collapsedAccounts"))
+		table.insert(items, 1, header)
 	end
 	if #spans > 0 then
 		table.insert(items, 1, { groupHeader = true, groupSpans = spans })
@@ -3424,6 +3504,9 @@ local function Build()
 		onClick = function(data)
 			if data.columnHeader then
 				SetSort("name")
+			elseif data.accountHeader then
+				CollapsedSet("collapsedAccounts")[data.groupKey] = not data.collapsed or nil
+				P.RefreshSuivi()
 			elseif data.accessRow or data.expandable then
 				ns.ToggleAccess(data.key)
 			elseif data.quest then
@@ -3436,6 +3519,8 @@ local function Build()
 		tooltip = function(data)
 			if data.groupHeader or data.columnHeader or data.campaignColumns or data.questColumns then
 				return nil -- pas d'infobulle sur une ligne d'en-tête
+			elseif data.accountHeader then
+				return P.AccountHeaderTooltip(data)
 			elseif data.accessRow then
 				local sections = DataFor(data.key)
 				return ns.DiscoveryAccessTooltip(sections and sections.K, data.access)
@@ -3456,6 +3541,7 @@ local function Build()
 		-- colonnes du tableau pour le résumé.
 		decorate = function(row, data)
 			local firstCell = LayoutCells(row, data)
+			ns.UpdateAccountCheck(row, data)
 			if not row.rightText then
 				row.rightText = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 				row.rightText:SetPoint("LEFT", row, "CENTER", 0, 0)

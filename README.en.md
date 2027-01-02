@@ -41,6 +41,10 @@ each header says what its column counts: Great Vault, crest name, catalyst...).
 column, characters with no value stay at the bottom. The sort is kept per character; with no sort
 chosen, the leader is first.
 
+**By account**: the checkbox right of the "Character" title lists the characters under one header per
+WoW account (the ones you named in Polypode: Alt + click on a character); click a header to collapse or
+expand the account, sorting applies within each account. Requires Polypode 2.43.
+
 The columns:
 
 - an **envelope** left of the name if the character has **unread mail**, or mail expiring in less
@@ -243,8 +247,9 @@ With Polypode 2.29 and later, the Tracker and Grid windows follow Polypode's **W
   - **Legacy**: above the group, centred, the points earned and the challenges of the current
     character's **account** ("Legacy 12/65 · Challenges 3/111"); hover: the reward track, the 10
     challenges not done yet that award the most points and the **challenges already done** (the 15
-    most recent). Columns per character: **Spent** (points placed in their trees / cap; in green
-    with the points still to spend in brackets, for example "0/1 (1)"), then one column per tree (**Professions**, **Adventure**, **Progression**,
+    most recent). Columns per character: **Spent** (points placed in their trees / points
+    earned by their Battle.net account, taken from its character with the most: right even for a character
+    not logged in since; **green**: all spent, **red**: some left, **white**: none spent), then one column per tree (**Professions**, **Adventure**, **Progression**,
     named by the game);
   - **Purchases**: **Dual spec** (check mark if dual specialization is bought, "No" in grey
     otherwise) and **Mount** (riding learned: "No" in grey, "Normal" at 60%, "Fast" at 100% in

@@ -176,7 +176,7 @@ P.AddTranslations(ns.L, "ptBR", {
 	["Héritage"] = "Legado",
 	["Dépensés"] = "Gastos",
 	["Points dépensés"] = "Pontos gastos",
-	["Points d'Héritage dépensés par ce personnage dans ses arbres / plafond par personnage ; en vert, entre parenthèses : points encore à dépenser."] = "Pontos de Legado gastos por este personagem nas árvores dele / limite por personagem; em verde, entre parênteses: pontos ainda a gastar.",
+	["Points d'Héritage dépensés par ce personnage / points gagnés par son compte Battle.net. Vert : tous dépensés ; rouge : il en reste à dépenser ; blanc : aucun dépensé."] = "Pontos de Legado gastos por este personagem / pontos ganhos pela conta Battle.net dele. Verde: todos gastos; vermelho: ainda há pontos a gastar; branco: nenhum gasto.",
 	["Défis"] = "Desafios",
 	["Coffre"] = "Cofre",
 	["Grande chambre forte"] = "Grande Cofre",
