@@ -358,6 +358,7 @@ other language).*
 
 ## Version
 
+`2.25.1` : résumé regroupé par compte : noms des personnages décalés sous leur compte (demande Polypode 2.43.1).
 `2.25.0` : case **par compte** à droite de « Personnage » : résumé regroupé par compte WoW nommé dans Polypode, comptes repliables d'un clic (demande Polypode 2.43) ; WoW Forever : colonne **Dépensés** comptée sur les points d'Héritage du **compte Battle.net** (ceux du personnage qui en a le plus), même pour un personnage pas reconnecté depuis : **vert** tous dépensés, **rouge** s'il en reste, **blanc** à 0.
 `2.24.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois. Déclaré pour Retail 12.1.7.
 `2.24.0` : WoW Forever : nouveau groupe **Achats** entre l'Héritage et la Découverte, avec les colonnes **Double spé** (achetée ou non) et **Monture** (non, normale, rapide) ; la **clé des égouts de Dalaran** (Cité de Dalaran, chaînes Alliance et Horde) rejoint les accès, ainsi que le **Tome de Dalaran** et la **Clé écarlate**, marqués « facultatif » et hors du total. Rien ne change sur Retail.

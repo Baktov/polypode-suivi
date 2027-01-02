@@ -3497,7 +3497,7 @@ local function Build()
 			return "  " .. EntryIcon(data) .. " " .. EntryTitle(data.activity)
 				.. (data.activity.daily and " |cff999999" .. L["(quotidienne)"] .. "|r" or "")
 		end
-		return FormatMember(data)
+		return (data.accountIndent or "") .. FormatMember(data)
 	end, nil, {
 		-- Clic sur la ligne d'en-tête (hors colonnes : leurs en-têtes ont leur propre clic) : tri
 		-- par nom.
